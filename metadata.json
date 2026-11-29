@@ -1,0 +1,8 @@
+{
+  "name": "Fantasy Forge Creations",
+  "description": "Original fantasy art tees and hoodies for tabletop RPG players. Multiple fits, youth sizes, and soft prints designed by an active player.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

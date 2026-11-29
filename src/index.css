@@ -1,0 +1,443 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Cinzel", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-fantasy: "MedievalSharp", cursive;
+  
+  --color-brand-primary: #D97706; /* Forged Gold / Amber */
+  --color-brand-secondary: #DC2626; /* Ember Crimson */
+  --color-brand-accent: #059669; /* Mythic Emerald */
+  --color-brand-soft: #7C3AED; /* Arcane Amethyst */
+  --color-brand-bg: #FCFBF9; /* Warm Alabaster Parchment */
+  --color-stone-750: #2c2724;
+  --color-stone-850: #1c1917;
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-brand-bg text-gray-800 font-sans;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    max-width: 100%;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-sans font-bold tracking-tight;
+  }
+}
+
+/* ==========================================================================
+   Smooth Theme Transition & View Transitions
+   ========================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-old(root) {
+  animation-name: theme-fade-out;
+}
+::view-transition-new(root) {
+  animation-name: theme-fade-in;
+}
+
+@keyframes theme-fade-out {
+  from { opacity: 1; filter: brightness(1); }
+  to { opacity: 0; filter: brightness(0.85); }
+}
+
+@keyframes theme-fade-in {
+  from { opacity: 0; filter: brightness(1.15); }
+  to { opacity: 1; filter: brightness(1); }
+}
+
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: background-color 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              fill 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              stroke 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.45s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition-delay: 0s !important;
+}
+
+/* ==========================================================================
+   Obsidian Forge - Dark Mode Aesthetic
+   ========================================================================== */
+html.dark {
+  color-scheme: dark;
+  --color-brand-bg: #12100E;
+}
+
+html.dark body {
+  background-color: #12100E;
+  color: #F3EEE6;
+}
+
+/* Surface backgrounds in dark mode */
+html.dark .bg-white {
+  background-color: #1A1715;
+}
+
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80,
+html.dark .bg-white\/70,
+html.dark .bg-white\/60,
+html.dark .bg-white\/50 {
+  background-color: rgba(26, 23, 21, 0.95);
+}
+
+html.dark .bg-white\/10,
+html.dark .bg-white\/5 {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+html.dark .bg-brand-bg {
+  background-color: #141210;
+}
+
+html.dark .border-gray-150,
+html.dark .border-stone-150 {
+  border-color: #2e2822;
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-stone-50,
+html.dark .bg-slate-50,
+html.dark .bg-zinc-50,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/60,
+html.dark .bg-stone-50\/40,
+html.dark .bg-stone-50\/50,
+html.dark .bg-stone-50\/60,
+html.dark .bg-stone-50\/70,
+html.dark .bg-stone-50\/80,
+html.dark .bg-stone-50\/90,
+html.dark .bg-gray-50\/40,
+html.dark .bg-gray-50\/50,
+html.dark .bg-gray-50\/60,
+html.dark .bg-gray-50\/70 {
+  background-color: #12100E;
+}
+
+html.dark .bg-gray-100,
+html.dark .bg-stone-100,
+html.dark .bg-slate-100,
+html.dark .bg-zinc-100 {
+  background-color: #221E1A;
+}
+
+/* Hover background states in dark mode */
+html.dark .hover\:bg-gray-50:hover,
+html.dark .hover\:bg-stone-50:hover,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-zinc-50:hover,
+html.dark .hover\:bg-amber-50:hover,
+html.dark .hover\:bg-gray-100:hover,
+html.dark .hover\:bg-stone-100:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-zinc-100:hover {
+  background-color: #26211C;
+}
+
+/* Borders in dark mode */
+html.dark .border-gray-100,
+html.dark .border-stone-100,
+html.dark .border-slate-100,
+html.dark .border-zinc-100 {
+  border-color: #2A241E;
+}
+
+html.dark .border-gray-200,
+html.dark .border-stone-200,
+html.dark .border-slate-200,
+html.dark .border-zinc-200 {
+  border-color: #383028;
+}
+
+/* Text adaptations */
+html.dark .text-gray-950,
+html.dark .text-stone-950,
+html.dark .text-slate-950,
+html.dark .text-zinc-950,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-stone-900,
+html.dark .text-stone-800,
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-zinc-900,
+html.dark .text-zinc-800 {
+  color: #F5EFE6;
+}
+
+html.dark .text-gray-700,
+html.dark .text-gray-600,
+html.dark .text-stone-700,
+html.dark .text-stone-600,
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-zinc-700,
+html.dark .text-zinc-600 {
+  color: #D2C7B8;
+}
+
+html.dark .text-gray-500,
+html.dark .text-stone-500,
+html.dark .text-slate-500,
+html.dark .text-zinc-500 {
+  color: #9C9182;
+}
+
+html.dark .text-gray-400,
+html.dark .text-stone-400,
+html.dark .text-slate-400,
+html.dark .text-zinc-400 {
+  color: #7E7467;
+}
+
+/* Headings with Cinzel */
+html.dark .font-heading,
+html.dark h1,
+html.dark h2,
+html.dark h3 {
+  color: #F5EFE6;
+}
+
+/* Shadows in dark mode with subtle forge ember accent */
+html.dark .shadow-sm,
+html.dark .shadow-md,
+html.dark .shadow-lg,
+html.dark .shadow-xl,
+html.dark .shadow-2xl {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(217, 119, 6, 0.12);
+}
+
+/* ==========================================================================
+   Universal Form Controls: Comprehensive Light & Dark Mode Compatibility
+   Guarantees that all existing forms and any future forms are automatically
+   crystal clear, readable, and perfectly themed across light and dark modes.
+   ========================================================================== */
+
+/* Base transition and focus styling for all form controls */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="color"]),
+textarea,
+select {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Light Mode Baseline for Forms */
+:where(html:not(.dark):not([data-theme="dark"])) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="color"]),
+:where(html:not(.dark):not([data-theme="dark"])) textarea,
+:where(html:not(.dark):not([data-theme="dark"])) select {
+  color: #1c1917;
+  color-scheme: light;
+}
+
+:where(html:not(.dark):not([data-theme="dark"])) select option,
+:where(html:not(.dark):not([data-theme="dark"])) select optgroup {
+  background-color: #ffffff;
+  color: #1c1917;
+}
+
+:where(html:not(.dark):not([data-theme="dark"])) input::placeholder,
+:where(html:not(.dark):not([data-theme="dark"])) textarea::placeholder {
+  color: #a8a29e;
+}
+
+/* Light Mode Autofill */
+:where(html:not(.dark):not([data-theme="dark"])) input:-webkit-autofill,
+:where(html:not(.dark):not([data-theme="dark"])) input:-webkit-autofill:hover,
+:where(html:not(.dark):not([data-theme="dark"])) input:-webkit-autofill:focus,
+:where(html:not(.dark):not([data-theme="dark"])) textarea:-webkit-autofill,
+:where(html:not(.dark):not([data-theme="dark"])) textarea:-webkit-autofill:hover,
+:where(html:not(.dark):not([data-theme="dark"])) textarea:-webkit-autofill:focus,
+:where(html:not(.dark):not([data-theme="dark"])) select:-webkit-autofill {
+  -webkit-text-fill-color: #1c1917 !important;
+  -webkit-box-shadow: 0 0 0px 1000px #fcfbf9 inset !important;
+  box-shadow: 0 0 0px 1000px #fcfbf9 inset !important;
+  caret-color: #1c1917;
+}
+
+/* Dark Mode Universal Form Overrides */
+:where(html.dark, [data-theme="dark"], .dark) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="color"]),
+:where(html.dark, [data-theme="dark"], .dark) textarea,
+:where(html.dark, [data-theme="dark"], .dark) select {
+  background-color: #1c1917;
+  color: #f5efe6;
+  border-color: #383028;
+  color-scheme: dark;
+}
+
+:where(html.dark, [data-theme="dark"], .dark) select option,
+:where(html.dark, [data-theme="dark"], .dark) select optgroup {
+  background-color: #1c1917;
+  color: #f5efe6;
+}
+
+:where(html.dark, [data-theme="dark"], .dark) input::placeholder,
+:where(html.dark, [data-theme="dark"], .dark) textarea::placeholder,
+:where(html.dark, [data-theme="dark"], .dark) .placeholder\:text-gray-300::placeholder,
+:where(html.dark, [data-theme="dark"], .dark) .placeholder\:text-stone-300::placeholder {
+  color: #78716c;
+}
+
+:where(html.dark, [data-theme="dark"], .dark) input:focus,
+:where(html.dark, [data-theme="dark"], .dark) textarea:focus,
+:where(html.dark, [data-theme="dark"], .dark) select:focus {
+  background-color: #231f1c;
+  border-color: #d97706;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+}
+
+/* Universal Checkbox and Radio Accents */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #d97706;
+}
+
+/* Dark Mode Autofill Resilience (Prevents blinding yellow/white backgrounds) */
+:where(html.dark, [data-theme="dark"], .dark) input:-webkit-autofill,
+:where(html.dark, [data-theme="dark"], .dark) input:-webkit-autofill:hover,
+:where(html.dark, [data-theme="dark"], .dark) input:-webkit-autofill:focus,
+:where(html.dark, [data-theme="dark"], .dark) textarea:-webkit-autofill,
+:where(html.dark, [data-theme="dark"], .dark) textarea:-webkit-autofill:hover,
+:where(html.dark, [data-theme="dark"], .dark) textarea:-webkit-autofill:focus,
+:where(html.dark, [data-theme="dark"], .dark) select:-webkit-autofill {
+  -webkit-text-fill-color: #f5efe6 !important;
+  -webkit-box-shadow: 0 0 0px 1000px #1c1917 inset !important;
+  box-shadow: 0 0 0px 1000px #1c1917 inset !important;
+  caret-color: #f5efe6;
+}
+
+/* Date and Time Picker styling */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  min-height: 2.5rem;
+}
+:where(html.dark, [data-theme="dark"], .dark) input[type="date"],
+:where(html.dark, [data-theme="dark"], .dark) input[type="time"],
+:where(html.dark, [data-theme="dark"], .dark) input[type="datetime-local"] {
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Site Builder Dedicated Dark Mode Adaptations
+   ========================================================================== */
+html.dark #site_builder_view,
+[data-theme="dark"] #site_builder_view {
+  color-scheme: dark;
+  background-color: #171513;
+  color: #F5EFE6;
+}
+
+html.dark #site_builder_view input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html.dark #site_builder_view textarea,
+html.dark #site_builder_view select {
+  background-color: #1c1917 !important;
+  color: #F5EFE6 !important;
+  border-color: #383028 !important;
+}
+
+html.dark #site_builder_view input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+html.dark #site_builder_view textarea:focus,
+html.dark #site_builder_view select:focus {
+  background-color: #26211C !important;
+  border-color: #D97706 !important;
+}
+
+html.dark #site_builder_view .bg-white {
+  background-color: #1C1917;
+}
+
+html.dark #site_builder_view .bg-gray-50,
+html.dark #site_builder_view .bg-slate-50 {
+  background-color: #231F1C;
+}
+
+html.dark #site_builder_view .bg-gray-100,
+html.dark #site_builder_view .bg-slate-100 {
+  background-color: #2C2621;
+}
+
+html.dark #site_builder_view .border-gray-100,
+html.dark #site_builder_view .border-gray-150,
+html.dark #site_builder_view .border-gray-200,
+html.dark #site_builder_view .border-slate-150,
+html.dark #site_builder_view .border-slate-200 {
+  border-color: #383028;
+}
+
+html.dark #site_builder_view .text-gray-900,
+html.dark #site_builder_view .text-gray-950,
+html.dark #site_builder_view .text-slate-900 {
+  color: #F5EFE6;
+}
+
+html.dark #site_builder_view .text-gray-700,
+html.dark #site_builder_view .text-gray-800,
+html.dark #site_builder_view .text-slate-700 {
+  color: #D2C7B8;
+}
+
+html.dark #site_builder_view .text-gray-500,
+html.dark #site_builder_view .text-gray-600,
+html.dark #site_builder_view .text-slate-500 {
+  color: #9C9182;
+}
+
+html.dark #site_builder_view .text-gray-400,
+html.dark #site_builder_view .text-slate-400 {
+  color: #7E7467;
+}
+
+/* ==========================================================================
+   Mobile-Friendly Smooth Scrollbar Utilities
+   ========================================================================== */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+

@@ -1,0 +1,27 @@
+{
+  "schema_version": "v1",
+  "name_for_model": "fantasy_forge_commerce",
+  "name_for_human": "Fantasy Forge Creations",
+  "description_for_model": "Discover original tabletop RPG and fantasy graphic tees, heavyweight hoodies, bags of holding, and ceramic tavern mugs from Fantasy Forge Creations. Check real-time USD pricing, sizes (XS-5XL, youth, toddler, baby), color variants, and generate 1-click checkout sessions with Google Pay, Apple Pay, Stripe Link, or card.",
+  "description_for_human": "Original fantasy art tees and hoodies for tabletop RPG players. Multiple fits, youth sizes, and soft prints designed by an active player.",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://fantasyforge.pro/api/agent/openapi.json"
+  },
+  "logo_url": "https://fantasyforge.pro/favicon.svg",
+  "contact_email": "support@fantasyforge.pro",
+  "legal_info_url": "https://fantasyforge.pro/pages/privacy",
+  "capabilities": {
+    "real_time_pricing": true,
+    "instant_checkout": true,
+    "wallets_supported": ["apple_pay", "google_pay", "stripe_link", "credit_card"],
+    "llms_context_url": "https://fantasyforge.pro/llms.txt",
+    "llms_full_context_url": "https://fantasyforge.pro/llms-full.txt",
+    "merchant_feed_url": "https://fantasyforge.pro/api/feeds/google-shopping.xml",
+    "rss_feed_url": "https://fantasyforge.pro/blogs/rss.xml",
+    "sitemap_url": "https://fantasyforge.pro/sitemap.xml"
+  }
+}

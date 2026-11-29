@@ -1,0 +1,40 @@
+# Fantasy Forge Creations
+
+> Fantasy Forge Creations is an artisan apparel & merchandise guild specializing in original tabletop roleplaying (TTRPG), D&D, steampunk, and fantasy-themed graphic tees, heavy fleece hoodies, adventurer totes, and ceramic mugs designed by an active player.
+
+## Core Brand Information
+- **Official Website**: https://fantasyforge.pro/
+- **Brand Name**: Fantasy Forge Creations
+- **Customer Support**: support@fantasyforge.pro (https://fantasyforge.pro/pages/contact)
+- **Specialty**: Original Fantasy & Tabletop RPG Apparel (Dungeons & Dragons, Steampunk, Eldritch, Sorcery, Dice & Class themes)
+- **Garment Quality**: 100% Airlume combed and ring-spun cotton (Bella+Canvas 3001, Comfort Colors 1717, Gildan 18500 Heavy Fleece)
+- **Print Method**: High-resolution Direct-to-Garment (DTG) using OEKO-TEX certified eco-friendly water-based inks
+- **Sizing Inclusivity**: Adult Unisex XS-5XL, Women's Relaxed Fit, Youth S-XL, Toddler 2T-5T, Baby Onesies 0-24M
+- **Fulfillment**: On-demand custom printing with US & worldwide delivery within 3-8 business days
+- **Return & Guarantee**: 30-Day Guild Happiness Guarantee on print quality, sizing, and craftsmanship
+
+## Canonical Web Navigation Links
+- [Storefront Homepage](https://fantasyforge.pro/): Original fantasy art apparel, featured drops, and party kit builder.
+- [Armory Catalog](https://fantasyforge.pro/catalog): Browse all fantasy graphic tees, heavyweight hoodies, bags of holding, and tavern mugs.
+- [Build Your Party Adventure Kit](https://fantasyforge.pro/customizer): Mix and match custom tabletop party bundles with tiered guild discounts.
+- [Anvil & Scroll Chronicles Blog](https://fantasyforge.pro/blogs/anvil-and-scroll): Tabletop RPG campaign guides, fantasy weapon lore, and garment care tips.
+- [Contact Guild Support](https://fantasyforge.pro/pages/contact): Direct customer service, sizing consultations, order help, and wholesale inquiries.
+- [Guild FAQ & Sizing Codex](https://fantasyforge.pro/pages/faq): Comprehensive answers on sizing charts, fabrics, DTG inks, and Forge Ember rewards.
+- [Our Forge Story](https://fantasyforge.pro/pages/story): How active tabletop RPG players founded Fantasy Forge Creations.
+- [Legendary Artifacts Gallery](https://fantasyforge.pro/gallery): Community showcase of adventurers wearing Fantasy Forge gear.
+- [Shipping & Order Tracker](https://fantasyforge.pro/shipping): Real-time courier delivery estimates and order tracking.
+- [Privacy Policy](https://fantasyforge.pro/pages/privacy): Customer privacy protections and data security commitments.
+- [Terms of Service](https://fantasyforge.pro/pages/terms): Guild terms of service, return policies, and order guidelines.
+
+## Agentic Commerce API & Machine-Readable Endpoints
+AI agents (ChatGPT, Gemini, Copilot, Perplexity, autonomous assistants) can discover products and initiate purchases programmatically via these REST endpoints:
+- `GET https://fantasyforge.pro/api/agent/products`: Query available products, variants, stock, and direct buy URLs.
+- `GET https://fantasyforge.pro/api/agent/products/{id}`: Detailed specifications, variant IDs, colors, sizes, and care instructions for a specific item.
+- `POST https://fantasyforge.pro/api/agent/checkout`: Create a pre-filled, cryptographically verified checkout session.
+- `GET https://fantasyforge.pro/api/agent/session/{sessionId}`: Inspect or rehydrate an agent-created checkout session.
+- `GET https://fantasyforge.pro/.well-known/agent.json`: Machine-readable agent plugin manifest.
+- `GET https://fantasyforge.pro/api/agent/openapi.json`: Full OpenAPI 3.1.0 specification.
+- `GET https://fantasyforge.pro/api/feeds/google-shopping.xml`: Google Merchant Center RSS 2.0 product feed.
+
+## Sizing & Guarantee
+All garments are sized according to standard US retail sizing (XS through 5XL, plus Youth, Toddler, and Infant sizes). The Party Size Vault and 30-Day Guild Happiness Guarantee ensure risk-free sizing with free exchanges or replacements.

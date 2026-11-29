@@ -1,0 +1,1058 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Public and private user information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "smileCredits": { "type": "number" },
+        "marketingConsent": { "type": "string", "enum": ["none", "selected", "all"] },
+        "acceptedMarketingTerms": { "type": "boolean" },
+        "maxMarketingBonusGranted": { "type": "number" },
+        "birthdayBonusGranted": { "type": "boolean" },
+        "familySizes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "relationship": { "type": "string" },
+              "topSize": { "type": "string" },
+              "bottomSize": { "type": "string" },
+              "shoeSize": { "type": "string" }
+            },
+            "required": ["name", "relationship"]
+          }
+        },
+        "childBirthdays": { 
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "date": { "type": "string", "format": "date" }
+            }
+          }
+        },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "forgeEnergyTheme": { "type": "string", "enum": ["parchment", "dark"], "description": "Forge Energy theme mode state: parchment (light) or dark (obsidian)" },
+        "theme": { "type": "string", "enum": ["parchment", "dark"], "description": "Active UI theme preference" },
+        "profileSettings": {
+          "type": "object",
+          "properties": {
+            "forgeEnergyTheme": { "type": "string", "enum": ["parchment", "dark"] },
+            "theme": { "type": "string", "enum": ["parchment", "dark"] }
+          }
+        },
+        "cart": {
+          "type": "array",
+          "description": "Cross-device synchronized shopping cart items",
+          "items": { "type": "object" }
+        },
+        "cartUpdatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt", "smileCredits"]
+    },
+    "Order": {
+      "title": "Customer Order",
+      "description": "Details of a printful order",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "paymentIntentId": { "type": "string" },
+        "status": { "type": "string", "enum": ["paid", "processing", "shipped", "delivered", "cancelled"] },
+        "total": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "shippingCost": { "type": "number" },
+        "tax": { "type": "number" },
+        "earnedCredits": { "type": "number" },
+        "items": { "type": "array" },
+        "shipping": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "status", "total", "items", "createdAt", "paymentIntentId"]
+    },
+    "SavedItem": {
+      "title": "Saved Design",
+      "description": "A design saved by the user for later",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productId": { "type": "number" },
+        "name": { "type": "string" },
+        "thumbnail_url": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productId", "name", "thumbnail_url", "createdAt"]
+    },
+    "ProductMeta": {
+      "title": "Product Metadata",
+      "description": "Developer-curated description and specs for printful products",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "number" },
+        "description": { "type": "string" },
+        "highlights": { "type": "array", "items": { "type": "string" } },
+        "customName": { "type": "string" },
+        "customFabric": { "type": "string" },
+        "isHtmlDescription": { "type": "boolean" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "seoTitle": { "type": "string" },
+        "seoDescription": { "type": "string" },
+        "seoKeywords": { "type": "string" },
+        "seoSlug": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "description", "highlights", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Photo Submission",
+      "description": "Photo submitted by user for the Smile Gallery",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "userPhotoURL": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "caption": { "type": "string" },
+        "productName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "earnedCredits": { "type": "number" },
+        "isFlagged": { "type": "boolean", "description": "Whether the submission was automatically or manually flagged for administrative moderation review" },
+        "safetyScore": { "type": "string", "enum": ["clean", "flagged", "rejected"] },
+        "safetyFlags": { "type": "array", "items": { "type": "string" } },
+        "safetyDetails": { "type": "string" },
+        "moderationNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["imageUrl", "caption", "productName", "status", "createdAt"]
+    },
+    "Setting": {
+      "title": "Application Setting",
+      "description": "Global custom layouts, page structures, brand logos and styles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "value": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "value", "updatedAt"]
+    },
+    "SecretLink": {
+      "title": "Secret Link and Exclusive Options",
+      "description": "Exclusive access links targeted to specific persons or groups for private pages and item listings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "token": { "type": "string" },
+        "title": { "type": "string" },
+        "recipientType": { "type": "string", "enum": ["person", "group", "general_secret"] },
+        "recipientName": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["special_page", "exclusive_item", "exclusive_collection", "custom_view"] },
+        "targetPageId": { "type": "string" },
+        "targetProductId": { "type": "string" },
+        "exclusiveOptionsNotes": { "type": "string" },
+        "welcomeHeadline": { "type": "string" },
+        "welcomeMessage": { "type": "string" },
+        "bannerTheme": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "expiresAt": { "type": "string" },
+        "useCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "token", "title", "recipientType", "recipientName", "targetType", "isActive", "createdAt"]
+    },
+    "SharedMember": {
+      "title": "Shared Family Member Capsule",
+      "description": "A package of member size presets, wishlists, and purchase recommendation items designed to be imported",
+      "type": "object",
+      "properties": {
+        "senderName": { "type": "string" },
+        "name": { "type": "string" },
+        "relationship": { "type": "string" },
+        "category": { "type": "string" },
+        "topSize": { "type": "string" },
+        "bottomSize": { "type": "string" },
+        "shoeSize": { "type": "string" },
+        "birthday": { "type": "string" },
+        "favoriteColors": { "type": "string" },
+        "fitPreference": { "type": "string" },
+        "purchasedItems": { "type": "array" },
+        "wishlistItems": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderName", "name", "category", "createdAt"]
+    },
+    "BlogPost": {
+      "title": "Blog Post",
+      "description": "A luxury blog post article configured with page layouts and metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "excerpt": { "type": "string" },
+        "content": { "type": "string" },
+        "coverImage": { "type": "string" },
+        "author": { "type": "string" },
+        "date": { "type": "string" },
+        "readTime": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "sections": { "type": "array" },
+        "likes": { "type": "number", "description": "Total reader appreciation and likes count stored directly on the post document" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "status", "createdAt"]
+    },
+    "Comment": {
+      "title": "Blog Comment",
+      "description": "A comment left on a blog post",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "postId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorEmail": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorPhotoURL": { "type": "string" },
+        "content": { "type": "string" },
+        "isFlagged": { "type": "boolean", "description": "Whether the comment was flagged as inappropriate by an administrator or automated safety filter and hidden from public view" },
+        "flaggedAt": { "type": "string", "format": "date-time" },
+        "flaggedBy": { "type": "string" },
+        "safetyScore": { "type": "string", "enum": ["clean", "flagged", "rejected"] },
+        "safetyFlags": { "type": "array", "items": { "type": "string" } },
+        "safetyDetails": { "type": "string" },
+        "autoModerated": { "type": "boolean" },
+        "moderationReason": { "type": "string" },
+        "likes": { "type": "number" },
+        "replies": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "postId", "authorName", "content", "createdAt"]
+    },
+    "Coupon": {
+      "title": "Promo Coupon",
+      "description": "A promo coupon code with active discount rates and dates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "discountType": { "type": "string", "enum": ["percent", "flat"] },
+        "discountValue": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "allowStacking": { "type": "boolean" },
+        "minOrderSubtotal": { "type": "number" },
+        "description": { "type": "string" },
+        "isOneTime": { "type": "boolean" },
+        "recipientEmail": { "type": "string" },
+        "campaignId": { "type": "string" },
+        "campaignName": { "type": "string" },
+        "status": { "type": "string", "enum": ["unused", "used", "revoked"] },
+        "usedAt": { "type": "string" },
+        "usedByEmail": { "type": "string" },
+        "orderId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["all", "single", "group"] },
+        "targetProductIds": { "type": "array", "items": { "type": "string" } },
+        "targetProductNames": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "discountType", "discountValue", "isActive", "createdAt"]
+    },
+    "OneTimeCode": {
+      "title": "One-Time Signup Discount Code",
+      "description": "Single-use discount code generated upon opt-in landing page signup, locked to the subscriber email, and deactivated upon checkout redemption",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "campaignId": { "type": "string" },
+        "campaignName": { "type": "string" },
+        "recipientEmail": { "type": "string", "format": "email" },
+        "recipientName": { "type": "string" },
+        "source": { "type": "string" },
+        "discountType": { "type": "string", "enum": ["percent", "flat"] },
+        "discountValue": { "type": "number" },
+        "minOrderSubtotal": { "type": "number" },
+        "minItemCount": { "type": "number" },
+        "requiredCategory": { "type": "string" },
+        "freeShipping": { "type": "boolean" },
+        "allowStacking": { "type": "boolean" },
+        "emailTemplateId": { "type": "string" },
+        "emailTemplateName": { "type": "string" },
+        "emailSent": { "type": "boolean" },
+        "emailSentAt": { "type": "string" },
+        "emailLogId": { "type": "string" },
+        "status": { "type": "string", "enum": ["unused", "used", "revoked"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "usedAt": { "type": "string" },
+        "usedByEmail": { "type": "string" },
+        "orderId": { "type": "string" }
+      },
+      "required": ["id", "code", "campaignId", "recipientEmail", "status", "isActive", "createdAt"]
+    },
+    "AutoDiscount": {
+      "title": "Store-Wide Auto Discount",
+      "description": "Storewide automatic discounts evaluated at checkout without needing a promo code",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "discountType": { "type": "string", "enum": ["percent", "flat"] },
+        "discountValue": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "allowStacking": { "type": "boolean" },
+        "minOrderSubtotal": { "type": "number" },
+        "minItemCount": { "type": "number" },
+        "requiredCategory": { "type": "string" },
+        "requireGuildMember": { "type": "boolean" },
+        "freeShipping": { "type": "boolean" },
+        "firstTimeOnly": { "type": "boolean" },
+        "badgeText": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["all", "single", "group"] },
+        "targetProductIds": { "type": "array", "items": { "type": "string" } },
+        "targetProductNames": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "discountType", "discountValue", "isActive"]
+    },
+    "Combination": {
+      "title": "Product Combination",
+      "description": "Custom groupings of Printful products into a single combined catalog listing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "productIds": { "type": "array", "items": { "type": "number" } },
+        "thumbnailUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "productIds", "createdAt"]
+    },
+    "ProductReview": {
+      "title": "Product Review",
+      "description": "A review submitted for a specific Printful or Gelato product",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "string" },
+        "rating": { "type": "number" },
+        "title": { "type": "string" },
+        "comment": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorEmail": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "rating", "comment", "authorName", "createdAt"]
+    },
+    "Affiliate": {
+      "title": "Affiliate Promoter",
+      "description": "Registered promoter profile with unique referral link code and earnings tracking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "code": { "type": "string" },
+        "commissionRate": { "type": "number" },
+        "totalClicks": { "type": "number" },
+        "totalConversions": { "type": "number" },
+        "totalEarnings": { "type": "number" },
+        "unpaidBalance": { "type": "number" },
+        "paidBalance": { "type": "number" },
+        "payoutInfo": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "pending", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "code", "commissionRate", "status", "createdAt"]
+    },
+    "AffiliateReferral": {
+      "title": "Affiliate Referral Conversion",
+      "description": "Logged order purchase attributed to an affiliate referral link",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "affiliateCode": { "type": "string" },
+        "affiliateUserId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "orderTotal": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "commissionAmount": { "type": "number" },
+        "customerEmail": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "paid", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["affiliateCode", "affiliateUserId", "orderId", "commissionAmount", "status", "createdAt"]
+    },
+    "AffiliateClick": {
+      "title": "Affiliate Link Click",
+      "description": "Logged click on an affiliate referral link",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "affiliateCode": { "type": "string" },
+        "referrerUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["affiliateCode", "createdAt"]
+    },
+    "Royalty": {
+      "title": "Designer Royalty",
+      "description": "Kickback royalty recorded from completed merchandise orders for community co-designers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "string" },
+        "paymentIntentId": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "baseCost": { "type": "number" },
+        "royaltyType": { "type": "string", "enum": ["percent_profit", "percent_revenue", "flat"] },
+        "royaltyRate": { "type": "number" },
+        "royaltyAmount": { "type": "number" },
+        "designerId": { "type": "string" },
+        "designerName": { "type": "string" },
+        "designerEmail": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "paid"] },
+        "payoutMethod": { "type": "string" },
+        "payoutTxId": { "type": "string" },
+        "payoutNotes": { "type": "string" },
+        "payoutDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "productId", "royaltyAmount", "status"]
+    },
+    "DesignerProfile": {
+      "title": "Designer Profile",
+      "description": "Ledger and payout configuration for co-designers and artists",
+      "type": "object",
+      "properties": {
+        "designerId": { "type": "string" },
+        "designerName": { "type": "string" },
+        "designerEmail": { "type": "string" },
+        "totalEarned": { "type": "number" },
+        "unpaidBalance": { "type": "number" },
+        "paidBalance": { "type": "number" },
+        "totalUnitsSold": { "type": "number" },
+        "payoutMethod": { "type": "string" },
+        "payoutHandle": { "type": "string" },
+        "lastSaleDate": { "type": "string" },
+        "lastPayoutDate": { "type": "string" }
+      }
+    },
+    "DesignPitch": {
+      "title": "Design Pitch",
+      "description": "Collaborative design or concept pitch submitted by community creators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "requestedRoyaltyRate": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "creatorUid": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorEmail": { "type": "string" },
+        "status": { "type": "string", "enum": ["submitted", "reviewing", "approved", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "category", "status"]
+    },
+    "SeasonalTheme": {
+      "title": "Seasonal Theme",
+      "description": "Seasonal and holiday themed merchandise collections like Halloween, Thanksgiving, Christmas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "tagline": { "type": "string" },
+        "description": { "type": "string" },
+        "bannerImageUrl": { "type": "string" },
+        "accentColor": { "type": "string" },
+        "badgeText": { "type": "string" },
+        "discountCode": { "type": "string" },
+        "discountPercent": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "exclusiveOnly": { "type": "boolean" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "standaloneProducts": { "type": "array" }
+      },
+      "required": ["id", "name", "category", "isActive"]
+    },
+    "NewsletterSubscriber": {
+      "title": "Newsletter Subscriber",
+      "description": "Visitor or member subscribed to email broadcasts and announcements",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "emailOptIn": { "type": "boolean" },
+        "marketingConsent": { "type": "string" },
+        "acceptedMarketingTerms": { "type": "boolean" },
+        "source": { "type": "string" },
+        "offerCode": { "type": "string" },
+        "status": { "type": "string" },
+        "interests": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "emailOptIn", "createdAt"]
+    },
+    "AiChatMemory": {
+      "title": "AI Chat Memory",
+      "description": "Cross-session conversation snippets, extracted preferences, and order status context stored for personalized AI concierge retrieval",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "topSize": { "type": "string" },
+            "hoodieSize": { "type": "string" },
+            "fitPreference": { "type": "string" },
+            "favoriteCategories": { "type": "array", "items": { "type": "string" } },
+            "customNotes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "orderStatusContext": {
+          "type": "object",
+          "properties": {
+            "lastOrderNumber": { "type": "string" },
+            "lastOrderStatus": { "type": "string" },
+            "lastOrderDate": { "type": "string" },
+            "lastOrderItems": { "type": "string" },
+            "carrier": { "type": "string" },
+            "lastUpdated": { "type": "string" }
+          }
+        },
+        "conversationSnippets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "timestamp": { "type": "string" },
+              "topic": { "type": "string" },
+              "userQuery": { "type": "string" },
+              "assistantSummary": { "type": "string" },
+              "keyEntities": { "type": "array", "items": { "type": "string" } }
+            },
+            "required": ["id", "timestamp", "userQuery", "assistantSummary"]
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    },
+    "FormSubmission": {
+      "title": "Dynamic Form Submission",
+      "description": "Submitted entry responses from custom Site Builder forms",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "formId": { "type": "string" },
+        "formTitle": { "type": "string" },
+        "pageId": { "type": "string" },
+        "data": { "type": "object" },
+        "status": { "type": "string", "enum": ["new", "in_review", "replied", "archived"] },
+        "userUid": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["formId", "data", "status", "submittedAt"]
+    },
+    "ChatHistoryMessage": {
+      "title": "Chat History Message",
+      "description": "Conversation message or turn between customer and Forge Scribe AI",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string" },
+        "userMessage": { "type": "string" },
+        "assistantReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["userId", "text"]
+    },
+    "GoogleReview": {
+      "title": "Google & Multi-Platform Review",
+      "description": "Customer reviews sourced from Google Business Profile, Etsy, Trustpilot, or verified store orders",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorPhotoUrl": { "type": "string" },
+        "rating": { "type": "number" },
+        "text": { "type": "string" },
+        "relativeTimeDescription": { "type": "string" },
+        "publishDate": { "type": "string" },
+        "isLocalGuide": { "type": "boolean" },
+        "localGuideLevel": { "type": "number" },
+        "reviewCountByAuthor": { "type": "number" },
+        "verifiedCustomer": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "productMentioned": { "type": "string" },
+        "photos": { "type": "array", "items": { "type": "string" } },
+        "platformSource": { "type": "string" },
+        "sourceUrl": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "authorName", "rating", "text"]
+    },
+    "GoogleReviewsSettings": {
+      "title": "Google Reviews Configuration",
+      "description": "Settings and sync configuration for Google Reviews and store rating showcase",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string" },
+        "googlePlaceId": { "type": "string" },
+        "googleRating": { "type": "number" },
+        "totalReviewCount": { "type": "number" },
+        "googleReviewDirectUrl": { "type": "string" },
+        "showcaseTitle": { "type": "string" },
+        "showcaseSubtitle": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "connectionMode": { "type": "string" },
+        "lastSyncTimestamp": { "type": "string" }
+      },
+      "required": ["businessName", "googleRating", "enabled"]
+    },
+    "PhotoModelProfile": {
+      "title": "Photo Model Profile",
+      "description": "Human photo model measurements, sizing matrix, and universal listing match tags",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "pronouns": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "heightFeetInches": { "type": "string" },
+        "heightCm": { "type": "number" },
+        "chestInches": { "type": "number" },
+        "waistInches": { "type": "number" },
+        "hipsInches": { "type": "number" },
+        "weightLbs": { "type": "number" },
+        "buildDescription": { "type": "string" },
+        "categorySizes": { "type": "object" },
+        "matchingTags": { "type": "array", "items": { "type": "string" } },
+        "matchingImageSubstrings": { "type": "array", "items": { "type": "string" } },
+        "manualProductIds": { "type": "array" },
+        "fitNotes": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "isDefault": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "avatarUrl", "heightFeetInches", "isActive"]
+    },
+    "EmailTemplate": {
+      "title": "Email Template",
+      "description": "Custom transaction and marketing email template built with Visual Blocks or HTML",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "category": { "type": "string", "enum": ["account", "form", "order", "perk", "custom"] },
+        "editorMode": { "type": "string", "enum": ["visual", "html"] },
+        "htmlContent": { "type": "string" },
+        "blocks": { "type": "array", "items": { "type": "object" } },
+        "attachedPerk": { "type": "object" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "subject", "category", "editorMode", "updatedAt"]
+    },
+    "EmailTrigger": {
+      "title": "Email Trigger",
+      "description": "Automated trigger mapping connecting customer actions to an email template",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["account_signup", "form_submitted", "order_placed", "perk_drop"] },
+        "formId": { "type": "string" },
+        "templateId": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "eventType", "templateId", "isActive"]
+    },
+    "EmailLog": {
+      "title": "Email Log",
+      "description": "Delivery activity log of triggered or test-sent email messages",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "triggerEvent": { "type": "string" },
+        "recipientEmail": { "type": "string" },
+        "templateId": { "type": "string" },
+        "templateName": { "type": "string" },
+        "subject": { "type": "string" },
+        "renderedHtml": { "type": "string" },
+        "perkGranted": { "type": "string" },
+        "status": { "type": "string", "enum": ["delivered", "test"] },
+        "sentAt": { "type": "string" }
+      },
+      "required": ["id", "recipientEmail", "subject", "sentAt"]
+    },
+    "Product": {
+      "title": "Catalog Product",
+      "description": "Omnichannel product record with Google Merchant Center v2.1 attributes and channel toggles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "image": { "type": "string" },
+        "brand": { "type": "string" },
+        "mpn": { "type": "string" },
+        "gtin": { "type": "string" },
+        "google_product_category": { "type": "string" },
+        "googleMerchant": { "type": "boolean" },
+        "metaShop": { "type": "boolean" },
+        "tikTokShop": { "type": "boolean" },
+        "googleAds": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "price"]
+    },
+    "PodOrderLog": {
+      "title": "POD Order Routing Log",
+      "description": "Audit log of Smart POD Routing Engine fulfillment dispatch decisions and multi-vendor API results",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "string" },
+        "source": { "type": "string" },
+        "recipient": { "type": "object" },
+        "itemCount": { "type": "number" },
+        "decisions": { "type": "array", "items": { "type": "object" } },
+        "providerResults": { "type": "object" },
+        "overallStatus": { "type": "string", "enum": ["dispatched", "partial", "simulated", "failed"] },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["orderId", "timestamp"]
+    },
+    "GmcSyncLog": {
+      "title": "Google Merchant Center Sync Log",
+      "description": "Audit log of Google Merchant API and SFTP full-catalog synchronization operations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string" },
+        "mode": { "type": "string", "enum": ["merchant_api_single", "merchant_api_batch", "sftp_batch", "inventory_set", "sftp_test"] },
+        "merchantId": { "type": "string" },
+        "offerId": { "type": "string" },
+        "gmcId": { "type": "string" },
+        "totalParentProducts": { "type": "number" },
+        "totalVariantSkus": { "type": "number" },
+        "syncedCount": { "type": "number" },
+        "failedCount": { "type": "number" },
+        "skippedCount": { "type": "number" },
+        "bytesTransferred": { "type": "number" },
+        "remotePath": { "type": "string" },
+        "status": { "type": "string" },
+        "message": { "type": "string" },
+        "errors": { "type": "array", "items": { "type": "string" } },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["action", "offerId", "timestamp"]
+    },
+    "EmailFlow": {
+      "title": "Email Automation Flow",
+      "description": "Multi-step Klaviyo-style automated email sequence with time delays, exit conditions, and optional one-time coupons",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 400 },
+        "triggerType": {
+          "type": "string",
+          "enum": ["welcome_series", "abandoned_cart", "post_purchase", "win_back", "order_cancelled", "back_in_stock"]
+        },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "inactivityDays": { "type": "number" },
+        "abandonThresholdMinutes": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 10 },
+        "endDate": { "type": "string", "maxLength": 10 },
+        "steps": { "type": "array" },
+        "enrolledCount": { "type": "number" },
+        "sentCount": { "type": "number" },
+        "convertedCount": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "triggerType", "status"]
+    },
+    "AutomationJob": {
+      "title": "Scheduled Automation Job",
+      "description": "Queued or executed step from an automated email flow",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 160 },
+        "flowId": { "type": "string", "maxLength": 120 },
+        "flowName": { "type": "string", "maxLength": 160 },
+        "stepId": { "type": "string", "maxLength": 120 },
+        "stepOrder": { "type": "number" },
+        "recipientEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "triggerType": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["scheduled", "processing", "sent", "skipped", "cancelled", "failed"] },
+        "skipReason": { "type": "string", "maxLength": 240 },
+        "promoCodeGenerated": { "type": "string", "maxLength": 64 },
+        "runAt": { "type": "string" },
+        "executedAt": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "flowId", "recipientEmail", "status", "runAt"]
+    },
+    "CartSession": {
+      "title": "Active Cart Session",
+      "description": "Tracks cart and checkout activity for abandoned cart detection and recovery",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 180 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "subtotal": { "type": "number" },
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string" },
+        "abandonedEnrolledAt": { "type": "string" },
+        "recoveredAt": { "type": "string" }
+      },
+      "required": ["id", "email", "updatedAt"]
+    },
+    "StockAlert": {
+      "title": "Back in Stock Waitlist",
+      "description": "Customer notification requests for out-of-stock catalog items",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 180 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "productId": { "type": "string", "maxLength": 120 },
+        "productTitle": { "type": "string", "maxLength": 200 },
+        "variantLabel": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["waiting", "notified"] },
+        "createdAt": { "type": "string" },
+        "notifiedAt": { "type": "string" }
+      },
+      "required": ["id", "email", "productId", "status"]
+    },
+    "KlaviyoSyncLog": {
+      "title": "Klaviyo API Sync Log",
+      "description": "Audit log of server-side event, profile, and list subscription requests sent to Klaviyo REST API",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 180 },
+        "metricName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["success", "error", "skipped"] },
+        "httpStatus": { "type": "number" },
+        "message": { "type": "string", "maxLength": 400 },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "action", "status", "timestamp"]
+    },
+    "AiSeoConfig": {
+      "title": "Multi-Engine & AI SEO Configuration",
+      "description": "IndexNow verification key, Bing Webmaster Tools ownership token, official social sameAs URLs, and IndexNow submission history",
+      "type": "object",
+      "properties": {
+        "indexNowKey": { "type": "string", "maxLength": 128 },
+        "bingVerificationCode": { "type": "string", "maxLength": 128 },
+        "socialLinks": { "type": "object" },
+        "autoPingIndexNow": { "type": "boolean" },
+        "indexNowHistory": { "type": "array", "items": { "type": "object" } },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["indexNowKey", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Storefront and omnichannel feed product catalog records"
+    },
+    "/pod_order_logs/{logId}": {
+      "schema": "PodOrderLog",
+      "description": "Audit logs of Print-on-Demand order routing decisions"
+    },
+    "/gmc_sync_logs/{logId}": {
+      "schema": "GmcSyncLog",
+      "description": "Audit logs of Google Merchant Center Content API v2.1 synchronization calls"
+    },
+    "/email_templates/{templateId}": {
+      "schema": "EmailTemplate",
+      "description": "Email templates created by administrators using the Email Template Builder"
+    },
+    "/email_triggers/{triggerId}": {
+      "schema": "EmailTrigger",
+      "description": "Automated trigger assignments linking events like account sign up, form submission, and orders to email templates"
+    },
+    "/email_logs/{logId}": {
+      "schema": "EmailLog",
+      "description": "Delivery history logs for triggered or test-sent email communications"
+    },
+    "/email_flows/{flowId}": {
+      "schema": "EmailFlow",
+      "description": "Configurable multi-step automated email flows with timing delays and auto coupons"
+    },
+    "/automation_jobs/{jobId}": {
+      "schema": "AutomationJob",
+      "description": "Queued and completed email flow step executions processed by the server scheduler"
+    },
+    "/cart_sessions/{sessionId}": {
+      "schema": "CartSession",
+      "description": "Active shopper cart sessions monitored for abandoned cart recovery and checkout conversion"
+    },
+    "/stock_alerts/{alertId}": {
+      "schema": "StockAlert",
+      "description": "Shopper email alerts waiting for out-of-stock products to be restocked"
+    },
+    "/klaviyo_sync_logs/{logId}": {
+      "schema": "KlaviyoSyncLog",
+      "description": "Server-side audit logs of Klaviyo REST API profile, list, and event sync calls"
+    },
+    "/google_reviews/{reviewId}": {
+      "schema": "GoogleReview",
+      "description": "Reviews from Google Business Profile, Etsy, and verified customer orders"
+    },
+    "/google_reviews_settings/{settingId}": {
+      "schema": "GoogleReviewsSettings",
+      "description": "Store review showcase configuration and rating parameters"
+    },
+    "/users/{userId}/chat_history/{messageId}": {
+      "schema": "ChatHistoryMessage",
+      "description": "User conversation turns and messages exchanged with Forge Scribe AI stored under user profile"
+    },
+    "/ai_chat_memories/{memoryId}": {
+      "schema": "AiChatMemory",
+      "description": "Conversation snippets, user preferences, and order status context for continuous AI retrieval across sessions"
+    },
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": "NewsletterSubscriber",
+      "description": "Opt-in subscriber email records for broadcasts"
+    },
+    "/seasonal_themes/{themeId}": {
+      "schema": "SeasonalTheme",
+      "description": "Seasonal holiday collections and limited-run themed showcase items"
+    },
+    "/royalties/{royaltyId}": {
+      "schema": "Royalty",
+      "description": "Merchandise sale royalty kickbacks"
+    },
+    "/designer_profiles/{profileKey}": {
+      "schema": "DesignerProfile",
+      "description": "Designer earnings balance and payout preferences"
+    },
+    "/design_pitches/{pitchId}": {
+      "schema": "DesignPitch",
+      "description": "Design pitches and proposals submitted by creators"
+    },
+    "/affiliates/{affiliateId}": {
+      "schema": "Affiliate",
+      "description": "Registered promoter affiliate profiles"
+    },
+    "/affiliate_referrals/{referralId}": {
+      "schema": "AffiliateReferral",
+      "description": "Logged order conversions for affiliate referral commissions"
+    },
+    "/affiliate_clicks/{clickId}": {
+      "schema": "AffiliateClick",
+      "description": "Clicks recorded on affiliate referral links"
+    },
+    "/reviews/{reviewId}": {
+      "schema": "ProductReview",
+      "description": "Product reviews submitted by customers and loaded under the product detail modal"
+    },
+    "/combinations/{combinationId}": {
+      "schema": "Combination",
+      "description": "Product combinations defined by the administrator to group individual listings"
+    },
+    "/coupons/{couponId}": {
+      "schema": "Coupon",
+      "description": "Promo discount coupons available at checkout and managed via Admin Panel"
+    },
+    "/one_time_codes/{codeId}": {
+      "schema": "OneTimeCode",
+      "description": "Collision-free single-use discount codes generated on opt-in landing page signups and locked to the subscriber email"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile data"
+    },
+    "/posts/{postId}": {
+      "schema": "BlogPost",
+      "description": "Blog posts written by administrators, stylized using the page layout builder"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": "Comment",
+      "description": "Comments left on individual blog posts by guests or authenticated users"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Global orders collection (restricted to owners/admin)"
+    },
+    "/shared_members/{shareId}": {
+      "schema": "SharedMember",
+      "description": "Publicly shared family member records containing size presets, gift wishlists, and purchased outfits"
+    },
+    "/users/{userId}/savedItems/{itemId}": {
+      "schema": "SavedItem",
+      "description": "User's wishlist or saved designs"
+    },
+    "/submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "Shared photo submissions awaiting approval"
+    },
+    "/product_meta/{productId}": {
+      "schema": "ProductMeta",
+      "description": "Core product descriptions and specification highlights"
+    },
+    "/settings/{settingId}": {
+      "schema": "Setting",
+      "description": "Global application configuration settings (page layouts, logo, branding)"
+    },
+    "/site_settings/{settingId}": {
+      "schema": "Setting",
+      "description": "Site feature configurations including Themed Vault, seasonal promotions, and ai_seo_config (IndexNow key, Bing verification, and Organization sameAs social links)"
+    },
+    "/secret_links/{linkId}": {
+      "schema": "SecretLink",
+      "description": "Exclusive secret links for sharing VIP pages and secret item listings with individuals or groups"
+    },
+    "/form_submissions/{submissionId}": {
+      "schema": "FormSubmission",
+      "description": "Form entries submitted by storefront visitors using the Form Creator widget"
+    },
+    "/photo_models/{modelId}": {
+      "schema": "PhotoModelProfile",
+      "description": "Human photo models, body dimensions, and automated product listing match rules"
+    }
+  }
+}

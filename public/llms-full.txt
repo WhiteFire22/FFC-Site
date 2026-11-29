@@ -1,0 +1,41 @@
+# Fantasy Forge Creations - Complete Store & Agent Catalog Context
+
+> Live product pricing, inventory, and blog chronicles are served dynamically from https://fantasyforge.pro/llms-full.txt. This document provides canonical brand, policy, sizing, and agentic commerce API context for ChatGPT, Gemini, Claude, Perplexity, and Microsoft Copilot.
+
+---
+
+## 1. Store Identity & Policies
+
+- **Official Website**: https://fantasyforge.pro/
+- **Brand Name**: Fantasy Forge Creations
+- **Mission**: Original fantasy art graphic tees, heavyweight fleece hoodies, bags of holding, and ceramic mugs designed by active tabletop RPG players.
+- **Customer Support**: support@fantasyforge.pro (https://fantasyforge.pro/pages/contact)
+- **Wholesale & Guild Orders**: guildmaster@fantasyforge.pro (https://fantasyforge.pro/pages/wholesale)
+- **Currency**: USD ($)
+- **Production Time**: 1 to 3 business days (on-demand Direct-to-Garment printing using OEKO-TEX certified water-based inks)
+- **Standard US Shipping**: $5.99 (FREE on orders $50+), 5 to 8 business days
+- **Express US Shipping**: $12.99, 3 to 5 business days
+- **Returns & Exchanges**: 30-Day Guild Happiness Guarantee — free replacement or full refund for defects, misprints, transit damage, or sizing exchanges
+- **Party Adventure Kit Bundles**: Buy 2 items for 10% off, 3 items for 15% off + Free Courier Delivery, 4+ items for 20% off + 100 bonus Forge Embers
+
+---
+
+## 2. Sizing & Fabric Standards
+
+- **Unisex T-Shirts (XS–5XL)**: 100% Airlume combed and ring-spun cotton (4.2 oz/yd²), pre-shrunk, side-seamed modern retail fit.
+- **Heavyweight Hoodies (S–5XL)**: 50/50 cotton-poly heavyweight fleece with double-lined hood and front pouch pocket.
+- **Youth, Toddler & Baby**: Youth S–XL, Toddler 2T–5T, Baby Onesies 0–24M printed with kid-safe water-based inks.
+- **Care Instructions**: Machine wash cold inside-out, tumble dry low, do not iron over printed graphics.
+
+---
+
+## 3. Agentic Commerce & Discovery Endpoints
+
+- **Live Catalog API**: `GET https://fantasyforge.pro/api/agent/products` (supports `?q=...`, `?category=...`, `?maxPrice=...`)
+- **Product Details API**: `GET https://fantasyforge.pro/api/agent/products/{id}`
+- **1-Click Agent Checkout**: `POST https://fantasyforge.pro/api/agent/checkout`
+- **Agent Manifest**: https://fantasyforge.pro/.well-known/agent.json
+- **OpenAPI 3.1 Specification**: https://fantasyforge.pro/api/agent/openapi.json
+- **Google Merchant & Gemini Shopping Feed**: https://fantasyforge.pro/api/feeds/google-shopping.xml
+- **Blog RSS Feed**: https://fantasyforge.pro/blogs/rss.xml
+- **XML Sitemap**: https://fantasyforge.pro/sitemap.xml

@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+data/stripe-config.json
+data/middleware-vault.json
+data/gmc-sync-logs.json
+data/pod-dispatch-logs.json
+data/pod-routing-rules.json
+data/pod-variants-cache.json
+

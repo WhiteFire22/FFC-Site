@@ -1,0 +1,540 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'sithknight2@gmail.com' && request.auth.token.email_verified == true) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'superadmin', 'owner'] ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isSuperAdmin == true
+        ))
+      );
+    }
+
+    function isStaff() {
+      return isAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['blogger', 'scribe', 'author', 'developer'] ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isBlogger == true ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isDeveloper == true
+        )
+      );
+    }
+
+    // --- Database Collections ---
+
+    // 1. Users & Profiles (PII Protection, Ownership & Privilege Escalation Prevention)
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      // Prevent privilege escalation: non-admins can only create their own profile without elevated roles/flags/credits
+      allow create: if isAdmin() || (
+        isOwner(userId) &&
+        (
+          !('role' in request.resource.data) ||
+          request.resource.data.role == 'customer' ||
+          request.resource.data.role == 'user'
+        ) && (
+          !('isAdmin' in request.resource.data) || request.resource.data.isAdmin == false
+        ) && (
+          !('isSuperAdmin' in request.resource.data) || request.resource.data.isSuperAdmin == false
+        ) && (
+          !('isBlogger' in request.resource.data) || request.resource.data.isBlogger == false
+        ) && (
+          !('isDeveloper' in request.resource.data) || request.resource.data.isDeveloper == false
+        ) && (
+          !('permissions' in request.resource.data)
+        ) && (
+          !('smileCredits' in request.resource.data) ||
+          (request.resource.data.smileCredits is number && request.resource.data.smileCredits >= 0 && request.resource.data.smileCredits <= 500)
+        )
+      );
+
+      // Users can only update their own profile and cannot escalate roles/permissions or arbitrarily inflate credits
+      allow update: if isAdmin() || (
+        isOwner(userId) &&
+        (
+          !('role' in request.resource.data) ||
+          request.resource.data.role in ['customer', 'user'] ||
+          ('role' in resource.data && request.resource.data.role == resource.data.role)
+        ) &&
+        (
+          !('isAdmin' in request.resource.data) ||
+          request.resource.data.isAdmin == false ||
+          ('isAdmin' in resource.data && request.resource.data.isAdmin == resource.data.isAdmin)
+        ) &&
+        (
+          !('isSuperAdmin' in request.resource.data) ||
+          request.resource.data.isSuperAdmin == false ||
+          ('isSuperAdmin' in resource.data && request.resource.data.isSuperAdmin == resource.data.isSuperAdmin)
+        ) &&
+        (
+          !('isBlogger' in request.resource.data) ||
+          request.resource.data.isBlogger == false ||
+          ('isBlogger' in resource.data && request.resource.data.isBlogger == resource.data.isBlogger)
+        ) &&
+        (
+          !('isDeveloper' in request.resource.data) ||
+          request.resource.data.isDeveloper == false ||
+          ('isDeveloper' in resource.data && request.resource.data.isDeveloper == resource.data.isDeveloper)
+        ) &&
+        (
+          !('permissions' in request.resource.data) ||
+          ('permissions' in resource.data && request.resource.data.permissions == resource.data.permissions)
+        ) &&
+        (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smileCredits']) ||
+          (
+            request.resource.data.smileCredits is number &&
+            request.resource.data.smileCredits >= 0 &&
+            request.resource.data.smileCredits <= 50000 &&
+            (
+              !('smileCredits' in resource.data) ||
+              !(resource.data.smileCredits is number) ||
+              request.resource.data.smileCredits <= resource.data.smileCredits + 500
+            )
+          )
+        )
+      );
+
+      allow delete: if isAdmin();
+
+      // Wishlist or saved designs under users/uid/savedItems/itemId
+      match /savedItems/{itemId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      // Saved reading list and bookmarked chronicles under users/uid/readingList/postId
+      match /readingList/{postId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      // Conversation turns and user chat history under users/uid/chat_history/messageId
+      match /chat_history/{messageId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // Preassigned Roles (Restricted to Admins and the matching signed-in user)
+    match /preassigned_roles/{email} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.token.email == email);
+      allow write: if isAdmin();
+    }
+
+    // 2. Blog Posts & Chronicles (Public read; staff write; visitors can only increment likes/views)
+    match /posts/{postId} {
+      allow read: if true;
+      allow create, delete: if isStaff();
+      allow update: if isStaff() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'views', 'updatedAt'])
+      );
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().size() <= 20;
+        allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      }
+    }
+
+    match /blog_posts/{postId} {
+      allow read: if true;
+      allow create, update, delete: if isStaff();
+    }
+
+    // 3. Orders (Customer & Fulfillment Partner Synchronization)
+    match /orders/{orderId} {
+      // Allow read so customer tracking, admin management, and automated background sync jobs can query active orders
+      allow read: if true;
+      allow create: if request.resource.data.keys().size() <= 80;
+      allow update: if request.resource.data.keys().size() <= 80;
+      allow delete: if isAdmin();
+    }
+
+    // 4. Shared Members (Capsule Ownership & Tampering Protection)
+    match /shared_members/{shareId} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.senderId == request.auth.uid &&
+        request.resource.data.name is string
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // 5. Submissions (Gallery Community Showcase Defacement Protection)
+    match /submissions/{submissionId} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        (!('status' in request.resource.data) || request.resource.data.status == 'pending') &&
+        (!('featured' in request.resource.data) || request.resource.data.featured == false) &&
+        (!isSignedIn() || !('userId' in request.resource.data) || request.resource.data.userId in [request.auth.uid, 'guest'])
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        resource.data.userId == request.auth.uid &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'featured', 'awardedCredits', 'userId'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 6. Products & Product Metadata
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().size() <= 80;
+      allow delete: if isAdmin();
+    }
+
+    match /product_meta/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 7. SEO Pages (Public read; admin-only write)
+    match /seo_pages/{pageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 8. Settings & Site Settings (Klaviyo Vault strictly admin-only; public storefront configs admin-write only)
+    match /settings/klaviyo_vault {
+      allow read, write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if settingId != 'klaviyo_vault';
+      allow write: if isAdmin();
+    }
+
+    match /site_settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 8b. Newsletter Subscribers (Allow visitor opt-in while protecting delete)
+    match /newsletter_subscribers/{subscriberId} {
+      allow read: if true;
+      allow create: if request.resource.data.email is string &&
+                       request.resource.data.email.size() <= 150;
+      allow update: if isAdmin() || (
+        request.resource.data.email == resource.data.email &&
+        (!('bonusClaimed' in resource.data) || resource.data.bonusClaimed != true || request.resource.data.bonusClaimed == true)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 9. Coupons & One-Time Generated Signup Codes
+    match /coupons/{couponId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || request.resource.data.keys().size() <= 40;
+      allow delete: if isAdmin();
+    }
+
+    match /one_time_codes/{codeId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || request.resource.data.keys().size() <= 40;
+      allow delete: if isAdmin();
+    }
+
+    // 10. Combinations (Public read; admin-only write)
+    match /combinations/{combinationId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 11. Product Reviews (Integrity & Rating Validation)
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if (
+        request.resource.data.rating is number &&
+        request.resource.data.rating >= 1 &&
+        request.resource.data.rating <= 5 &&
+        request.resource.data.authorName is string &&
+        request.resource.data.authorName.size() <= 120 &&
+        (!isSignedIn() || !('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)
+      );
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // 12. Newsletters Broadcasts (Admin-only)
+    match /newsletters/{newsletterId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 13. Affiliates (Privilege Escalation & Financial Fraud Prevention)
+    match /affiliates/{affiliateId} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.userId == request.auth.uid &&
+        (!('balance' in request.resource.data) || request.resource.data.balance == 0) &&
+        (!('totalEarnings' in request.resource.data) || request.resource.data.totalEarnings == 0) &&
+        (!('approved' in request.resource.data) || request.resource.data.approved == false) &&
+        (!('commissionRate' in request.resource.data) || request.resource.data.commissionRate <= 0.15) &&
+        (!('status' in request.resource.data) || request.resource.data.status in ['pending', 'applied'])
+      );
+      allow update: if isAdmin() ||
+                       (isSignedIn() && resource.data.userId == request.auth.uid &&
+                        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['commissionRate', 'status', 'totalEarnings', 'approved', 'balance', 'totalClicks', 'totalConversions', 'unpaidBalance', 'paidBalance']));
+      allow delete: if isAdmin();
+    }
+
+    // 14. Affiliate Referrals (Fraud Prevention)
+    match /affiliate_referrals/{referralId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.affiliateId == request.auth.uid);
+      allow create: if isAdmin() || (
+        (!('status' in request.resource.data) || request.resource.data.status in ['pending', 'applied']) &&
+        request.resource.data.affiliateCode is string &&
+        request.resource.data.commissionAmount is number &&
+        request.resource.data.commissionAmount >= 0 &&
+        request.resource.data.commissionAmount <= 500
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // 15. Affiliate Clicks (Input Validation)
+    match /affiliate_clicks/{clickId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.affiliateId == request.auth.uid);
+      allow create: if request.resource.data.affiliateCode is string &&
+                       request.resource.data.affiliateCode.size() <= 60;
+      allow update, delete: if isAdmin();
+    }
+
+    // 16. Designer Royalties (Restricted to Admins and the owning designer)
+    match /royalties/{royaltyId} {
+      allow read: if isAdmin() || (isSignedIn() && (resource.data.designerId == request.auth.uid || resource.data.designerEmail == request.auth.token.email));
+      allow write: if isAdmin();
+    }
+
+    // 17. Designer Profiles (Account Takeover Protection)
+    match /designer_profiles/{profileKey} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        isSignedIn() && (
+          (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid) &&
+          (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
+        )
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() && (
+          (resource.data.userId == request.auth.uid || resource.data.email == request.auth.token.email) &&
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId', 'email']))
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 18. Design Pitches (Self-Approval & Tampering Prevention)
+    match /design_pitches/{pitchId} {
+      allow read: if isAdmin() || (isSignedIn() && (resource.data.userId == request.auth.uid || resource.data.email == request.auth.token.email));
+      allow create: if isAdmin() || (
+        (!('status' in request.resource.data) || request.resource.data.status in ['submitted', 'pending'])
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // 19. Seasonal & Themed Collections (Public read; admin-only write)
+    match /seasonal_themes/{themeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 20. Analytics Events (Public telemetry create; admin-only read/update/delete)
+    match /analytics_events/{eventId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.eventName is string &&
+                       request.resource.data.eventName.size() <= 100;
+    }
+
+    // 21. Affiliate Invites (Isolation & Commission Rate Cap)
+    match /affiliate_invites/{inviteId} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        isSignedIn() &&
+        request.resource.data.email is string &&
+        request.resource.data.invitedByCode is string &&
+        (!('commissionRate' in request.resource.data) || (
+          request.resource.data.commissionRate is number &&
+          request.resource.data.commissionRate <= 0.20
+        ))
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // 22. Security Vulnerability Audits & Logs
+    match /security_audits/{auditId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() || request.resource.data.keys().size() <= 40;
+      allow delete: if isAdmin();
+    }
+
+    // 23. AI Conversation Snippets, Extracted Preferences & Order Context
+    match /ai_chat_memories/{memoryId} {
+      allow read: if isAdmin() || (
+        isSignedIn() && (
+          memoryId == 'user_' + request.auth.uid ||
+          (resource != null && resource.data.userId == request.auth.uid)
+        )
+      ) || (
+        !isSignedIn() && memoryId.matches('^session_[a-zA-Z0-9_-]+$')
+      );
+
+      allow create: if isAdmin() || (
+        isSignedIn() && (
+          memoryId == 'user_' + request.auth.uid ||
+          request.resource.data.userId == request.auth.uid
+        )
+      ) || (
+        !isSignedIn() && memoryId.matches('^session_[a-zA-Z0-9_-]+$')
+      );
+
+      allow update: if isAdmin() || (
+        isSignedIn() && (
+          memoryId == 'user_' + request.auth.uid ||
+          resource.data.userId == request.auth.uid
+        )
+      ) || (
+        !isSignedIn() && memoryId.matches('^session_[a-zA-Z0-9_-]+$')
+      );
+
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // 24. Product Custom Images & Vault Overrides (Public read; admin-only write)
+    match /product_custom_images/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 25. Saved Media & Media Library Assets (Public read; staff write)
+    match /saved_media/{mediaId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // 26. Secret Links & Exclusive Options (Public read; admin-only write)
+    match /secret_links/{linkId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 27. Google Reviews & Business Reviews Config
+    match /google_reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        request.resource.data.authorName is string &&
+        request.resource.data.authorName.size() <= 120 &&
+        request.resource.data.rating is number &&
+        request.resource.data.rating >= 1 &&
+        request.resource.data.rating <= 5
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    match /google_reviews_settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 28. Universal Dynamic Form Submissions (Public submit; admin-only read/update/delete)
+    match /form_submissions/{submissionId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.formId is string &&
+                       request.resource.data.formId.size() <= 100 &&
+                       request.resource.data.data is map;
+    }
+
+    // 29. Photo Models & Universal Garment Sizing (Public read; admin-only write)
+    match /photo_models/{modelId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 30. Email Templates, Triggers & Delivery Logs
+    match /email_templates/{templateId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /email_triggers/{triggerId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /email_logs/{logId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() || request.resource.data.keys().size() <= 40;
+      allow delete: if isAdmin();
+    }
+
+    // 31. POD Order Routing Logs & Google Merchant Center Sync Audit Logs
+    match /pod_order_logs/{logId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().size() <= 50;
+      allow delete: if isAdmin();
+    }
+
+    match /gmc_sync_logs/{logId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().size() <= 50;
+      allow delete: if isAdmin();
+    }
+
+    // 32. Store Customers Directory (Admin-only)
+    match /customers/{customerId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 33. Klaviyo-Style Multi-Step Email Automations, Queue Jobs, Cart Sessions & Stock Alerts
+    match /email_flows/{flowId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || request.resource.data.keys().size() <= 60;
+      allow delete: if isAdmin();
+    }
+
+    match /automation_jobs/{jobId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().size() <= 50;
+      allow delete: if isAdmin();
+    }
+
+    match /cart_sessions/{sessionId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().size() <= 50;
+      allow delete: if isAdmin();
+    }
+
+    match /stock_alerts/{alertId} {
+      allow read: if true;
+      allow create: if request.resource.data.email is string &&
+                       request.resource.data.email.size() <= 180 &&
+                       request.resource.data.productId is string;
+      allow update: if isAdmin() || request.resource.data.email == resource.data.email;
+      allow delete: if isAdmin();
+    }
+
+    match /klaviyo_sync_logs/{logId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().size() <= 40;
+      allow delete: if isAdmin();
+    }
+
+    match /test/{docId} {
+      allow read: if true;
+    }
+  }
+}

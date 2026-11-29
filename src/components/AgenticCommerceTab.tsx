@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
+import AntigravityBridgePanel from './AntigravityBridgePanel';
 
 interface AgenticCommerceTabProps {
   availableProducts?: any[];
@@ -194,7 +195,7 @@ export default function AgenticCommerceTab({ availableProducts = [] }: AgenticCo
                   </span>
                 </div>
                 <p className="text-xs text-indigo-200 mt-0.5">
-                  ChatGPT • Google Gemini • Microsoft Copilot • Claude MCP • Perplexity Shopping
+                  Google Antigravity (MCP) • ChatGPT • Google Gemini • Microsoft Copilot • Claude MCP • Perplexity
                 </p>
               </div>
             </div>
@@ -245,6 +246,9 @@ export default function AgenticCommerceTab({ availableProducts = [] }: AgenticCo
           </div>
         </div>
       </div>
+
+      {/* 1.5. Google Antigravity Agent Bridge (MCP + Authenticated REST) */}
+      <AntigravityBridgePanel />
 
       {/* 2. Machine-Readable Endpoint Hub */}
       <div className="bg-white dark:bg-stone-850 p-6 md:p-8 rounded-3xl border border-gray-100 dark:border-stone-750 shadow-xs space-y-6">

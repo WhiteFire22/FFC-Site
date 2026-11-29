@@ -21,6 +21,7 @@ import {
   slugifyVaultSegment
 } from '../utils/themedVaultUrls';
 import PageSEO from './PageSEO';
+import { containsHtmlTags, formatProductDescriptionHtml } from '../lib/sanitize';
 import { HALLOWEEN_REAL_PRODUCTS } from '../lib/seasonalRealProducts';
 import { 
   getDistinctColors, getDistinctSizes, getColorHex, findMatchingVariant, parseVariantDetails 
@@ -1593,9 +1594,23 @@ export default function ThemedShowcase({
                       )}
                     </div>
 
-                    <p className="text-xs text-stone-300 leading-relaxed">
-                      {cleanCustomerFacingText(mItem.description) || 'Crafted with premium soft-touch fabric and high-density vibrant print techniques.'}
-                    </p>
+                    {mItem.description && containsHtmlTags(mItem.description) ? (
+                      <div
+                        className="text-xs text-stone-300 leading-relaxed html-description-box"
+                        dangerouslySetInnerHTML={{
+                          __html: formatProductDescriptionHtml(
+                            mItem.description
+                              .replace(/(?:Gelato|Printful|Printify|Workshop\s+Studio)\s+Premium\s+Sync\s*•?\s*/gi, '')
+                              .replace(/powered\s+directly\s+by\s+(?:Gelato|Printful|Printify|Workshop\s+Studio|POD)\.?/gi, 'crafted with premium quality materials.')
+                              .replace(/\b(?:Gelato|Printful|Printify|Workshop\s+Studio)\b/gi, 'Vault Edition')
+                          )
+                        }}
+                      />
+                    ) : (
+                      <p className="text-xs text-stone-300 leading-relaxed whitespace-pre-line">
+                        {cleanCustomerFacingText(mItem.description) || 'Crafted with premium soft-touch fabric and high-density vibrant print techniques.'}
+                      </p>
+                    )}
 
                     {/* Bonus Embers callout */}
                     <div className="p-3 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-between text-xs">

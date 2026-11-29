@@ -441,3 +441,273 @@ html.dark #site_builder_view .text-slate-400 {
   scrollbar-width: none;
 }
 
+/* ==========================================================================
+   Product Listing HTML Description Formatting (.html-description-box)
+   Restores rich semantic HTML typography reset by Tailwind Preflight across
+   all product listings in both light and dark themes.
+   ========================================================================== */
+.html-description-box {
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.html-description-box > *:first-child {
+  margin-top: 0;
+}
+
+.html-description-box > *:last-child {
+  margin-bottom: 0;
+}
+
+.html-description-box p {
+  margin: 0 0 0.75rem 0;
+}
+
+.html-description-box h1,
+.html-description-box h2,
+.html-description-box h3,
+.html-description-box h4,
+.html-description-box h5,
+.html-description-box h6 {
+  font-weight: 800;
+  line-height: 1.3;
+  color: #1c1917;
+  margin-top: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.html-description-box h1 { font-size: 1.25rem; }
+.html-description-box h2 { font-size: 1.125rem; }
+.html-description-box h3 { font-size: 1rem; }
+.html-description-box h4 { font-size: 0.925rem; }
+.html-description-box h5,
+.html-description-box h6 { font-size: 0.875rem; }
+
+.html-description-box ul {
+  list-style-type: disc;
+  list-style-position: outside;
+  padding-left: 1.35rem;
+  margin: 0.65rem 0 0.85rem 0;
+}
+
+.html-description-box ul ul {
+  list-style-type: circle;
+  margin: 0.3rem 0;
+}
+
+.html-description-box ul ul ul {
+  list-style-type: square;
+}
+
+.html-description-box ol {
+  list-style-type: decimal;
+  list-style-position: outside;
+  padding-left: 1.35rem;
+  margin: 0.65rem 0 0.85rem 0;
+}
+
+.html-description-box ol ol {
+  list-style-type: lower-alpha;
+  margin: 0.3rem 0;
+}
+
+.html-description-box li {
+  display: list-item;
+  margin: 0.3rem 0;
+  padding-left: 0.15rem;
+}
+
+.html-description-box li::marker {
+  color: #d97706;
+  font-weight: 700;
+}
+
+.html-description-box li > p {
+  margin: 0.15rem 0;
+}
+
+.html-description-box strong,
+.html-description-box b {
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.html-description-box em,
+.html-description-box i {
+  font-style: italic;
+}
+
+.html-description-box u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.html-description-box s,
+.html-description-box strike {
+  text-decoration: line-through;
+}
+
+.html-description-box a {
+  color: #b45309;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+}
+
+.html-description-box a:hover {
+  color: #d97706;
+}
+
+.html-description-box blockquote {
+  border-left: 3px solid #d97706;
+  padding: 0.35rem 0.85rem;
+  margin: 0.75rem 0;
+  font-style: italic;
+  color: #57534e;
+  background-color: rgba(217, 119, 6, 0.06);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.html-description-box hr {
+  border: 0;
+  border-top: 1px solid #e7e5e4;
+  margin: 0.9rem 0;
+}
+
+.html-description-box code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: #f5f5f4;
+  color: #292524;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+}
+
+.html-description-box pre {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background-color: #f5f5f4;
+  color: #292524;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.html-description-box pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.html-description-box table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85rem 0;
+  font-size: 0.825rem;
+}
+
+.html-description-box th,
+.html-description-box td {
+  border: 1px solid #e7e5e4;
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+
+.html-description-box th {
+  background-color: #fafaf9;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.html-description-box dl {
+  margin: 0.65rem 0;
+}
+
+.html-description-box dt {
+  font-weight: 700;
+  color: #1c1917;
+  margin-top: 0.45rem;
+}
+
+.html-description-box dd {
+  margin-left: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.html-description-box img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+/* Dark Mode support for .html-description-box */
+html.dark .html-description-box h1,
+html.dark .html-description-box h2,
+html.dark .html-description-box h3,
+html.dark .html-description-box h4,
+html.dark .html-description-box h5,
+html.dark .html-description-box h6,
+html.dark .html-description-box strong,
+html.dark .html-description-box b,
+html.dark .html-description-box dt,
+[data-theme="dark"] .html-description-box h1,
+[data-theme="dark"] .html-description-box h2,
+[data-theme="dark"] .html-description-box h3,
+[data-theme="dark"] .html-description-box h4,
+[data-theme="dark"] .html-description-box h5,
+[data-theme="dark"] .html-description-box h6,
+[data-theme="dark"] .html-description-box strong,
+[data-theme="dark"] .html-description-box b,
+[data-theme="dark"] .html-description-box dt {
+  color: #f5efe6;
+}
+
+html.dark .html-description-box a,
+[data-theme="dark"] .html-description-box a {
+  color: #fbbf24;
+}
+
+html.dark .html-description-box a:hover,
+[data-theme="dark"] .html-description-box a:hover {
+  color: #fcd34d;
+}
+
+html.dark .html-description-box li::marker,
+[data-theme="dark"] .html-description-box li::marker {
+  color: #f59e0b;
+}
+
+html.dark .html-description-box blockquote,
+[data-theme="dark"] .html-description-box blockquote {
+  color: #d2c7b8;
+  background-color: rgba(245, 158, 11, 0.1);
+}
+
+html.dark .html-description-box hr,
+[data-theme="dark"] .html-description-box hr {
+  border-top-color: #383028;
+}
+
+html.dark .html-description-box code,
+html.dark .html-description-box pre,
+[data-theme="dark"] .html-description-box code,
+[data-theme="dark"] .html-description-box pre {
+  background-color: #26211c;
+  color: #f5efe6;
+}
+
+html.dark .html-description-box th,
+html.dark .html-description-box td,
+[data-theme="dark"] .html-description-box th,
+[data-theme="dark"] .html-description-box td {
+  border-color: #383028;
+}
+
+html.dark .html-description-box th,
+[data-theme="dark"] .html-description-box th {
+  background-color: #231f1c;
+  color: #f5efe6;
+}
+
+

@@ -12,4 +12,10 @@ data/gmc-sync-logs.json
 data/pod-dispatch-logs.json
 data/pod-routing-rules.json
 data/pod-variants-cache.json
+data/antigravity-bridge-tokens.json
+data/antigravity-bridge-logs.json
+data/sandbox-config.json
+data/sandbox-blog-posts.json
+
+
 

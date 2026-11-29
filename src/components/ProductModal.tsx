@@ -10,7 +10,7 @@ import { getBaseDesignName, inferFabricAndStyle } from '../utils/productGrouping
 import { getInitialReviews } from '../data/mockReviews';
 import { scanReviewContent } from '../utils/reviewSafetyScanner';
 import { getHighResImageUrl, getColorHex, isLightHex, parseVariantDetails } from '../utils/variantUtils';
-import { sanitizeHtml } from '../lib/sanitize';
+import { formatProductDescriptionHtml, containsHtmlTags, plainTextToHtml, stripHtmlToPlainText } from '../lib/sanitize';
 import { cleanCustomerFacingText } from '../lib/seasonal';
 import ProductImageManagerModal from './ProductImageManagerModal';
 import ProductImageLightbox from './ProductImageLightbox';
@@ -781,7 +781,7 @@ export default function ProductModal({
 
   // Custom metadata (description, specs) from Firestore (Option 3)
   const [meta, setMeta] = useState<{ 
-    productId: number; 
+    productId: number | string; 
     description: string; 
     highlights: string[]; 
     customName?: string; 
@@ -805,6 +805,64 @@ export default function ProductModal({
   const [editSeoDescription, setEditSeoDescription] = useState('');
   const [editSeoKeywords, setEditSeoKeywords] = useState('');
   const [editSeoSlug, setEditSeoSlug] = useState('');
+  const descTextareaRef = React.useRef<HTMLTextAreaElement>(null);
+
+  const applyHtmlSnippet = (
+    action: 'p' | 'strong' | 'em' | 'h3' | 'ul' | 'ol' | 'a' | 'hr' | 'br' | 'auto'
+  ) => {
+    if (action === 'auto') {
+      if (!editDesc.trim()) return;
+      if (containsHtmlTags(editDesc)) {
+        setEditDesc(formatProductDescriptionHtml(editDesc));
+      } else {
+        setEditDesc(plainTextToHtml(editDesc));
+      }
+      return;
+    }
+
+    const el = descTextareaRef.current;
+    const start = el ? el.selectionStart : editDesc.length;
+    const end = el ? el.selectionEnd : editDesc.length;
+    const selected = editDesc.slice(start, end);
+    const before = editDesc.slice(0, start);
+    const after = editDesc.slice(end);
+
+    let insertion = '';
+    if (action === 'ul' || action === 'ol') {
+      const tag = action;
+      const lines = selected
+        ? selected
+            .split(/\r?\n/)
+            .map(l => l.trim().replace(/^[-*•]\s+|^\d+[.)]\s+/, ''))
+            .filter(Boolean)
+        : ['First feature or detail', 'Second feature or detail'];
+      insertion = `<${tag}>\n${lines.map(item => `  <li>${item}</li>`).join('\n')}\n</${tag}>`;
+    } else if (action === 'a') {
+      const label = selected || 'View details';
+      insertion = `<a href="https://" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    } else if (action === 'hr') {
+      insertion = `\n<hr />\n`;
+    } else if (action === 'br') {
+      insertion = `<br />\n`;
+    } else {
+      const fallbackText =
+        action === 'h3' ? 'Section Heading' :
+        action === 'p' ? 'Write your paragraph here.' :
+        action === 'strong' ? 'Bold text' : 'Italic text';
+      insertion = `<${action}>${selected || fallbackText}</${action}>`;
+    }
+
+    const updated = `${before}${insertion}${after}`;
+    setEditDesc(updated);
+
+    requestAnimationFrame(() => {
+      if (descTextareaRef.current) {
+        descTextareaRef.current.focus();
+        const cursorPos = start + insertion.length;
+        descTextareaRef.current.setSelectionRange(cursorPos, cursorPos);
+      }
+    });
+  };
 
   const [productMetas, setProductMetas] = useState<{[key: string]: any}>({});
 
@@ -994,8 +1052,12 @@ export default function ProductModal({
   ) => {
     try {
       const docRef = doc(db, 'product_meta', String(currentProductId));
+      const normalizedProductId =
+        !isNaN(Number(currentProductId)) && String(currentProductId).trim() !== ''
+          ? Number(currentProductId)
+          : String(currentProductId);
       const payload = {
-        productId: Number(currentProductId),
+        productId: normalizedProductId,
         description: newDesc,
         highlights: newHighlights.filter(h => h.trim() !== ''),
         customName: newCustomName,
@@ -1008,7 +1070,7 @@ export default function ProductModal({
         seoSlug: newSeoSlug.trim(),
         updatedAt: serverTimestamp()
       };
-      await setDoc(docRef, payload);
+      await setDoc(docRef, payload, { merge: true });
 
       // Save to localStorage overrides
       try {
@@ -1028,7 +1090,7 @@ export default function ProductModal({
         console.warn("localStorage save error in ProductModal:", e);
       }
       setMeta({
-        productId: Number(currentProductId),
+        productId: normalizedProductId,
         description: newDesc,
         highlights: newHighlights.filter(h => h.trim() !== ''),
         customName: newCustomName,
@@ -1289,7 +1351,7 @@ export default function ProductModal({
 
     const baseName = currentCombination ? currentCombination.name : (productMetas[currentProductId]?.customName || baseDesignName || product.name);
     const prodName = meta?.seoTitle || `${baseName} - Fantasy Forge Creations`;
-    const prodDesc = meta?.seoDescription || meta?.description || `${baseName}. Premium tabletop RPG, fantasy adventure & dungeon guild apparel made with 100% Airlume combed and ring-spun cotton. High-definition DTG print.`;
+    const prodDesc = meta?.seoDescription || stripHtmlToPlainText(meta?.description || product?.description) || `${baseName}. Premium tabletop RPG, fantasy adventure & dungeon guild apparel made with 100% Airlume combed and ring-spun cotton. High-definition DTG print.`;
     const prodImg = carouselImages[currentImageIdx] || allImages[currentImageIdx] || product.thumbnail_url || '';
     const currentPrice = selectedVariant?.price || (product.variants?.[0]?.price) || '24.99';
     const prodKeywords = meta?.seoKeywords || (meta?.tags && meta.tags.length > 0 ? meta.tags.join(', ') : 'tabletop rpg apparel, dnd graphic t-shirt, fantasy gaming clothing, dungeon master gift, cotton gamer tee, fantasy forge creations');
@@ -1554,7 +1616,7 @@ export default function ProductModal({
       >
         {/* Hidden SEO Schema Tags for simple regex search bots/scrapers */}
         <meta itemProp="name" content={product?.name || ''} />
-        <meta itemProp="description" content={meta?.description || `Specially designed custom apparel - ${product?.name}. Perfect fit matching style for families.`} />
+        <meta itemProp="description" content={stripHtmlToPlainText(meta?.description || product?.description) || `Specially designed custom apparel - ${product?.name}. Perfect fit matching style for families.`} />
         <meta itemProp="image" content={displayImage || ''} />
         <meta itemProp="sku" content={`FORGE-${currentProductId}`} />
         <div itemProp="brand" itemScope itemType="https://schema.org/Brand" className="hidden">
@@ -2171,16 +2233,33 @@ export default function ProductModal({
                         </div>
                       ) : (meta?.description || product?.description) ? (
                         <div className="space-y-4">
-                          {meta?.isHtmlDescription && meta?.description ? (
-                            <div 
-                              className="text-gray-600 text-sm leading-relaxed html-description-box"
-                              dangerouslySetInnerHTML={{ __html: sanitizeHtml(meta.description) }}
-                            />
-                          ) : (
-                            <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">
-                              {cleanCustomerFacingText(meta?.description || product?.description)}
-                            </p>
-                          )}
+                          {(() => {
+                            const rawDescription = meta?.description || product?.description || '';
+                            const shouldRenderHtml =
+                              Boolean(meta?.isHtmlDescription) ||
+                              (meta?.isHtmlDescription !== false && containsHtmlTags(rawDescription));
+                            if (shouldRenderHtml) {
+                              const preparedHtml = formatProductDescriptionHtml(
+                                meta?.description
+                                  ? rawDescription
+                                  : rawDescription
+                                      .replace(/(?:Gelato|Printful|Printify|Workshop\s+Studio)\s+Premium\s+Sync\s*•?\s*/gi, '')
+                                      .replace(/powered\s+directly\s+by\s+(?:Gelato|Printful|Printify|Workshop\s+Studio|POD)\.?/gi, 'crafted with premium quality materials.')
+                                      .replace(/\b(?:Gelato|Printful|Printify|Workshop\s+Studio)\b/gi, 'Vault Edition')
+                              );
+                              return (
+                                <div
+                                  className="text-gray-600 dark:text-stone-300 text-sm leading-relaxed html-description-box"
+                                  dangerouslySetInnerHTML={{ __html: preparedHtml }}
+                                />
+                              );
+                            }
+                            return (
+                              <p className="text-gray-600 dark:text-stone-300 text-sm leading-relaxed whitespace-pre-line">
+                                {cleanCustomerFacingText(rawDescription)}
+                              </p>
+                            );
+                          })()}
                           {meta?.highlights && meta.highlights.length > 0 && (
                             <div className="pt-3 border-t border-gray-100">
                               <ul className="space-y-2">
@@ -2524,11 +2603,12 @@ export default function ProductModal({
                           onClick={() => {
                             setIsEditingMeta(!isEditingMeta);
                             if (!isEditingMeta) {
-                              setEditDesc(meta?.description || '');
+                              const initialDesc = meta?.description || product?.description || '';
+                              setEditDesc(initialDesc);
                               setEditHighlights(meta?.highlights?.join('\n') || '');
                               setEditCustomName(meta?.customName || '');
                               setEditCustomFabric(meta?.customFabric || '');
-                              setEditIsHtml(!!meta?.isHtmlDescription);
+                              setEditIsHtml(meta ? !!meta.isHtmlDescription : containsHtmlTags(initialDesc));
                               setEditTags(meta?.tags?.join(', ') || '');
                               setEditSeoTitle(meta?.seoTitle || '');
                               setEditSeoDescription(meta?.seoDescription || '');
@@ -2598,33 +2678,139 @@ export default function ProductModal({
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-2 py-0.5">
-                              <input 
-                                type="checkbox"
-                                id="is-html-toggle"
-                                checked={editIsHtml}
-                                onChange={(e) => setEditIsHtml(e.target.checked)}
-                                className="w-4 h-4 rounded border-gray-300 text-red-600 focus:ring-red-500 cursor-pointer"
-                              />
-                              <label htmlFor="is-html-toggle" className="text-xs font-bold text-gray-700 cursor-pointer select-none">
-                                Enable HTML Formatting Mode for Description
-                              </label>
+                            <div className="flex items-center justify-between gap-2 py-0.5 flex-wrap">
+                              <div className="flex items-center gap-2">
+                                <input 
+                                  type="checkbox"
+                                  id="is-html-toggle"
+                                  checked={editIsHtml}
+                                  onChange={(e) => setEditIsHtml(e.target.checked)}
+                                  className="w-4 h-4 rounded border-gray-300 text-red-600 focus:ring-red-500 cursor-pointer"
+                                />
+                                <label htmlFor="is-html-toggle" className="text-xs font-bold text-gray-700 cursor-pointer select-none">
+                                  Enable HTML Formatting Mode for Description
+                                </label>
+                              </div>
+                              {editIsHtml && (
+                                <button
+                                  type="button"
+                                  onClick={() => applyHtmlSnippet('auto')}
+                                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 dark:hover:bg-amber-900/60 transition-colors cursor-pointer"
+                                  title="Convert plain text paragraphs and bullet/numbered lines into semantic HTML tags"
+                                >
+                                  Auto-Format Text → HTML
+                                </button>
+                              )}
                             </div>
 
                             <div>
                               <label className="block text-[8px] font-black uppercase tracking-widest text-gray-400 mb-1">
                                 Custom Product Description {editIsHtml ? "(HTML Supported)" : ""}
                               </label>
+                              {editIsHtml && (
+                                <div className="flex flex-wrap items-center gap-1.5 mb-1.5 p-1.5 bg-white dark:bg-stone-900 border border-gray-200 dark:border-stone-700 rounded-xl">
+                                  <button
+                                    type="button"
+                                    onClick={() => applyHtmlSnippet('p')}
+                                    className="px-2 py-1 text-[10px] font-bold rounded-md bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-900 dark:bg-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
+                                    title="Wrap selection in Paragraph (<p>)"
+                                  >
+                                    P
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => applyHtmlSnippet('h3')}
+                                    className="px-2 py-1 text-[10px] font-bold rounded-md bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-900 dark:bg-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
+                                    title="Insert Heading (<h3>)"
+                                  >
+                                    H3
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => applyHtmlSnippet('strong')}
+                                    className="px-2 py-1 text-[10px] font-black rounded-md bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-900 dark:bg-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
+                                    title="Bold (<strong>)"
+                                  >
+                                    B
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => applyHtmlSnippet('em')}
+                                    className="px-2 py-1 text-[10px] font-bold italic rounded-md bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-900 dark:bg-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
+                                    title="Italic (<em>)"
+                                  >
+                                    I
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => applyHtmlSnippet('ul')}
+                                    className="px-2 py-1 text-[10px] font-bold rounded-md bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-900 dark:bg-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
+                                    title="Insert or convert selected lines into a Bullet List (<ul><li>)"
+                                  >
+                                    • Bullet List
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => applyHtmlSnippet('ol')}
+                                    className="px-2 py-1 text-[10px] font-bold rounded-md bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-900 dark:bg-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
+                                    title="Insert or convert selected lines into a Numbered List (<ol><li>)"
+                                  >
+                                    1. Numbered List
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => applyHtmlSnippet('a')}
+                                    className="px-2 py-1 text-[10px] font-bold rounded-md bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-900 dark:bg-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
+                                    title="Insert Link (<a>)"
+                                  >
+                                    Link
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => applyHtmlSnippet('br')}
+                                    className="px-2 py-1 text-[10px] font-bold rounded-md bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-900 dark:bg-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
+                                    title="Insert Line Break (<br />)"
+                                  >
+                                    Break
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => applyHtmlSnippet('hr')}
+                                    className="px-2 py-1 text-[10px] font-bold rounded-md bg-gray-100 hover:bg-amber-100 text-gray-700 hover:text-amber-900 dark:bg-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
+                                    title="Insert Horizontal Divider (<hr />)"
+                                  >
+                                    Divider
+                                  </button>
+                                </div>
+                              )}
                               <textarea
+                                ref={descTextareaRef}
                                 value={editDesc}
                                 onChange={(e) => setEditDesc(e.target.value)}
-                                placeholder={editIsHtml ? "<p>Describe this product's theme with <strong>HTML tags</strong> like &lt;p&gt;, &lt;strong&gt;, &lt;br&gt;, &lt;ul&gt;, &lt;li&gt;, etc.</p>" : "Describe this product's theme, premium build quality, or family-matching style context..."}
+                                placeholder={editIsHtml ? "<p>Describe this product's theme with <strong>HTML tags</strong> like &lt;p&gt;, &lt;strong&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;h3&gt;, etc.</p>" : "Describe this product's theme, premium build quality, or family-matching style context..."}
                                 className={cn(
                                   "w-full p-2.5 text-xs border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-red-500 font-medium leading-relaxed",
                                   editIsHtml && "font-mono"
                                 )}
-                                rows={4}
+                                rows={editIsHtml ? 6 : 4}
                               />
+                              {editIsHtml && (
+                                <div className="mt-2 p-3 rounded-xl bg-white dark:bg-stone-900 border border-amber-200/80 dark:border-amber-800/40">
+                                  <span className="block text-[8px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400 mb-1.5">
+                                    Live HTML Preview
+                                  </span>
+                                  {editDesc.trim() ? (
+                                    <div
+                                      className="text-gray-600 dark:text-stone-300 text-sm leading-relaxed html-description-box"
+                                      dangerouslySetInnerHTML={{ __html: formatProductDescriptionHtml(editDesc) }}
+                                    />
+                                  ) : (
+                                    <p className="text-xs italic text-gray-400">
+                                      Start typing HTML or click a formatting button above to preview how your listing description will appear.
+                                    </p>
+                                  )}
+                                </div>
+                              )}
                             </div>
                             <div>
                               <label className="block text-[8px] font-black uppercase tracking-widest text-gray-400 mb-1">

@@ -71,7 +71,8 @@ import {
   FolderKanban,
   Globe,
   UserCheck,
-  Ruler
+  Ruler,
+  FlaskConical
 } from 'lucide-react';
 import { doc, updateDoc, deleteDoc, collection, getDocs, setDoc } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
@@ -158,6 +159,7 @@ const AdminRolesManagement = lazyWithRetry(() => import('./AdminRolesManagement'
 const DiscordNotificationManager = lazyWithRetry(() => import('./DiscordNotificationManager'));
 const AdminSecretLinksManager = lazyWithRetry(() => import('./AdminSecretLinksManager'));
 const AdminFormSubmissionsManager = lazyWithRetry(() => import('./AdminFormSubmissionsManager'));
+const AdminSandboxManager = lazyWithRetry(() => import('./AdminSandboxManager'));
 const AdminPhotoModels = lazyWithRetry(() => import('./AdminPhotoModels'));
 const AdminEcommerceOperationsHub = lazyWithRetry(() => import('./AdminEcommerceOperationsHub'));
 const AdminOneTimeCodes = lazyWithRetry(() => import('./AdminOneTimeCodes').then(m => ({ default: m.AdminOneTimeCodes })));
@@ -288,7 +290,7 @@ const REJECT_REASONS = [
 
 const POINTS_PRESETS = [50, 100, 200, 500];
 
-export type AdminTabId = 'pending' | 'active' | 'rejected' | 'all' | 'products' | 'operations_hub' | 'photomodels' | 'secretlinks' | 'formsubmissions' | 'builder' | 'coupons' | 'finance' | 'orders' | 'clients' | 'roles' | 'analytics' | 'seo' | 'newsletter' | 'automations' | 'affiliates' | 'royalties' | 'seasonal' | 'security' | 'receipts' | 'reviews' | 'blogcomments' | 'fillermedia' | 'imageoptimizer' | 'aitraining' | 'notifications';
+export type AdminTabId = 'pending' | 'active' | 'rejected' | 'all' | 'products' | 'operations_hub' | 'photomodels' | 'secretlinks' | 'formsubmissions' | 'builder' | 'coupons' | 'finance' | 'orders' | 'clients' | 'roles' | 'analytics' | 'seo' | 'newsletter' | 'automations' | 'affiliates' | 'royalties' | 'seasonal' | 'security' | 'sandbox' | 'receipts' | 'reviews' | 'blogcomments' | 'fillermedia' | 'imageoptimizer' | 'aitraining' | 'notifications';
 
 export const DEFAULT_ADMIN_TAB_ORDER: AdminTabId[] = [
   'pending',
@@ -319,11 +321,12 @@ export const DEFAULT_ADMIN_TAB_ORDER: AdminTabId[] = [
   'affiliates',
   'royalties',
   'seasonal',
+  'sandbox',
   'security',
   'aitraining'
 ];
 
-export const DEFAULT_PINNED_TABS: AdminTabId[] = ['pending', 'active', 'coupons', 'security'];
+export const DEFAULT_PINNED_TABS: AdminTabId[] = ['pending', 'active', 'coupons', 'sandbox', 'security'];
 
 const getStoredTabOrder = (): AdminTabId[] => {
   try {
@@ -2210,6 +2213,15 @@ export default function AdminConsole({
               iconColor: 'text-amber-500',
               description: 'Shareable VIP links for specific persons or groups, custom options & secret pages'
             },
+            sandbox: {
+              id: 'sandbox',
+              label: 'Sandbox Mode & Staging',
+              shortLabel: 'Sandbox',
+              category: 'system',
+              icon: FlaskConical,
+              iconColor: 'text-amber-500',
+              description: 'Stage new features, preview safely as admin, and dry-run Antigravity agent writes'
+            },
             security: {
               id: 'security',
               label: 'Security & Vulnerabilities',
@@ -2846,6 +2858,16 @@ export default function AdminConsole({
               onUpdateBranding={onUpdateBranding}
               onNavigateToTab={(tab) => setActiveTab(tab as any)}
             />
+          </motion.div>
+        ) : activeTab === 'sandbox' ? (
+          <motion.div
+            key="sandbox-manager-viewport"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            className="w-full"
+          >
+            <AdminSandboxManager />
           </motion.div>
         ) : activeTab === 'security' ? (
           <motion.div

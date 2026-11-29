@@ -20,6 +20,8 @@ import {
 import { generateSitemapXml, buildSitemapEntries } from "./src/lib/sitemapGenerator";
 import { registerEmailAutomationEngine } from "./server/emailAutomationEngine";
 import { registerEcommerceMiddleware } from "./server/ecommerceMiddleware";
+import { registerAntigravityBridge } from "./server/antigravityBridge";
+import { createSandboxManager } from "./server/sandboxService";
 import { SEED_POSTS } from "./src/data/seedPosts";
 import {
   getPageSeo,
@@ -3451,103 +3453,119 @@ async function startServer() {
     }
   });
 
+  async function createAuthoritativeAgentCheckoutSession(
+    baseUrl: string,
+    params: {
+      items: Array<{ id?: string | number; productId?: string | number; variantId?: string | number; quantity?: number }>;
+      couponCode?: string;
+      customerEmail?: string;
+      shippingAddress?: any;
+      shippingMethod?: string;
+    }
+  ) {
+    const { items, couponCode, customerEmail, shippingAddress, shippingMethod } = params;
+    if (!Array.isArray(items) || items.length === 0) {
+      const err: any = new Error("Agent checkout requires a non-empty array of items.");
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const catalog = await getAgentCatalog(baseUrl);
+    const preparedItems: any[] = [];
+
+    for (const reqItem of items) {
+      const prod = catalog.find(p => String(p.id) === String(reqItem.id || reqItem.productId));
+      if (!prod) {
+        const err: any = new Error(`Product ID ${reqItem.id || reqItem.productId} was not found in active catalog.`);
+        err.statusCode = 400;
+        throw err;
+      }
+
+      let selectedVariant = prod.variants?.[0] || null;
+      if (reqItem.variantId) {
+        const matched = prod.variants?.find((v: any) => String(v.id) === String(reqItem.variantId));
+        if (matched) selectedVariant = matched;
+      }
+
+      const qty = Math.max(1, Math.min(50, Number(reqItem.quantity) || 1));
+      const price = selectedVariant?.price || prod.price;
+
+      preparedItems.push({
+        id: prod.id,
+        name: prod.name,
+        price: price,
+        quantity: qty,
+        thumbnail_url: prod.thumbnail_url,
+        selectedVariant: selectedVariant ? {
+          id: selectedVariant.id,
+          name: selectedVariant.name,
+          size: selectedVariant.size,
+          color: selectedVariant.color,
+          price: selectedVariant.price,
+          thumbnail_url: prod.thumbnail_url
+        } : undefined
+      });
+    }
+
+    const orderCalc = calculateOrderTotal(
+      preparedItems,
+      couponCode,
+      shippingMethod || 'standard',
+      0,
+      0
+    );
+
+    const sessionId = `agent_sess_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const checkoutUrl = `${baseUrl}/?agent_session=${sessionId}`;
+
+    const sessionData: AgentCheckoutSessionData = {
+      sessionId,
+      items: preparedItems,
+      subtotal: orderCalc.subtotal,
+      shipping: orderCalc.shipping,
+      tax: orderCalc.tax,
+      total: orderCalc.total,
+      currency: "USD",
+      couponCode: couponCode || null,
+      customerEmail: customerEmail || undefined,
+      shippingAddress: shippingAddress || undefined,
+      checkoutUrl,
+      createdAt: Date.now(),
+      expiresAt: Date.now() + 24 * 60 * 60 * 1000 // 24 hours
+    };
+
+    agentCheckoutSessions.set(sessionId, sessionData);
+
+    return {
+      success: true,
+      sessionId,
+      checkoutUrl,
+      directPayUrl: `${checkoutUrl}&auto_pay=1`,
+      currency: "USD",
+      subtotal: orderCalc.subtotal,
+      shippingEstimate: orderCalc.shipping,
+      taxEstimate: orderCalc.tax,
+      total: orderCalc.total,
+      discount: orderCalc.discount,
+      supportedPaymentMethods: ["google_pay", "apple_pay", "stripe_link", "card"],
+      expiresAt: new Date(sessionData.expiresAt).toISOString(),
+      items: preparedItems
+    };
+  }
+
   // POST /api/agent/checkout - Authoritative Agent Checkout Session Creation
   app.post("/api/agent/checkout", async (req, res) => {
     try {
       const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:3000";
       const proto = req.headers["x-forwarded-proto"] || "https";
       const baseUrl = `${proto}://${host}`;
-      const { items, couponCode, customerEmail, shippingAddress, shippingMethod } = req.body;
-
-      if (!Array.isArray(items) || items.length === 0) {
-        return res.status(400).json({ error: "Agent checkout requires a non-empty array of items." });
-      }
-
-      const catalog = await getAgentCatalog(baseUrl);
-      const preparedItems: any[] = [];
-
-      for (const reqItem of items) {
-        const prod = catalog.find(p => String(p.id) === String(reqItem.id || reqItem.productId));
-        if (!prod) {
-          return res.status(400).json({ 
-            error: `Product ID ${reqItem.id || reqItem.productId} was not found in active catalog.` 
-          });
-        }
-
-        let selectedVariant = prod.variants?.[0] || null;
-        if (reqItem.variantId) {
-          const matched = prod.variants?.find((v: any) => String(v.id) === String(reqItem.variantId));
-          if (matched) selectedVariant = matched;
-        }
-
-        const qty = Math.max(1, Math.min(50, Number(reqItem.quantity) || 1));
-        const price = selectedVariant?.price || prod.price;
-
-        preparedItems.push({
-          id: prod.id,
-          name: prod.name,
-          price: price,
-          quantity: qty,
-          thumbnail_url: prod.thumbnail_url,
-          selectedVariant: selectedVariant ? {
-            id: selectedVariant.id,
-            name: selectedVariant.name,
-            size: selectedVariant.size,
-            color: selectedVariant.color,
-            price: selectedVariant.price,
-            thumbnail_url: prod.thumbnail_url
-          } : undefined
-        });
-      }
-
-      const orderCalc = calculateOrderTotal(
-        preparedItems,
-        couponCode,
-        shippingMethod || 'standard',
-        0,
-        0
-      );
-
-      const sessionId = `agent_sess_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
-      const checkoutUrl = `${baseUrl}/?agent_session=${sessionId}`;
-
-      const sessionData: AgentCheckoutSessionData = {
-        sessionId,
-        items: preparedItems,
-        subtotal: orderCalc.subtotal,
-        shipping: orderCalc.shipping,
-        tax: orderCalc.tax,
-        total: orderCalc.total,
-        currency: "USD",
-        couponCode: couponCode || null,
-        customerEmail: customerEmail || undefined,
-        shippingAddress: shippingAddress || undefined,
-        checkoutUrl,
-        createdAt: Date.now(),
-        expiresAt: Date.now() + 24 * 60 * 60 * 1000 // 24 hours
-      };
-
-      agentCheckoutSessions.set(sessionId, sessionData);
-
+      const result = await createAuthoritativeAgentCheckoutSession(baseUrl, req.body || {});
       res.setHeader("Content-Type", "application/json; charset=utf-8");
-      return res.json({
-        success: true,
-        sessionId,
-        checkoutUrl,
-        directPayUrl: `${checkoutUrl}&auto_pay=1`,
-        currency: "USD",
-        subtotal: orderCalc.subtotal,
-        shippingEstimate: orderCalc.shipping,
-        taxEstimate: orderCalc.tax,
-        total: orderCalc.total,
-        discount: orderCalc.discount,
-        supportedPaymentMethods: ["google_pay", "apple_pay", "stripe_link", "card"],
-        expiresAt: new Date(sessionData.expiresAt).toISOString(),
-        items: preparedItems
-      });
+      return res.json(result);
     } catch (err: any) {
-      console.error("[Agent Checkout Error]:", err);
-      res.status(500).json({ error: "Failed to generate agent checkout session", details: err?.message });
+      const status = err?.statusCode || 500;
+      if (status >= 500) console.error("[Agent Checkout Error]:", err);
+      res.status(status).json({ error: err?.message || "Failed to generate agent checkout session" });
     }
   });
 
@@ -4141,6 +4159,28 @@ async function startServer() {
     onInventoryRestocked: (prodId: string) => {
       automationEngine?.triggerRestockAlertsForProduct(prodId).catch(() => null);
     },
+  });
+
+  const sandboxManager = createSandboxManager();
+  sandboxManager.registerRoutes({
+    app,
+    verifyAdminAuth,
+    promoteBlogPostToLive: (post: any) => saveStoredBlogPost(post),
+  });
+
+  registerAntigravityBridge({
+    app,
+    verifyAdminAuth,
+    getAgentCatalog,
+    createCheckoutSession: createAuthoritativeAgentCheckoutSession,
+    getBlogPosts: () => getStoredBlogPosts(),
+    saveBlogPost: (post: any) => saveStoredBlogPost(post),
+    getSeoConfig: () =>
+      getAiSeoConfig({
+        firebaseProjectId: FIREBASE_PROJECT_ID,
+        firestoreDatabaseId: FIRESTORE_DATABASE_ID,
+      }),
+    sandbox: sandboxManager,
   });
 
   // Send Single Email Endpoint (supports test sends and direct notifications)
